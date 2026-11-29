@@ -77,10 +77,7 @@ function trendOption() {
       barWidth: '44%',
       itemStyle: {
         borderRadius: [8, 8, 0, 0],
-        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-          { offset: 0, color: '#7b3ff2' },
-          { offset: 1, color: '#5645d4' },
-        ]),
+        color: '#2a9d99',
       },
       showBackground: true,
       backgroundStyle: { color: '#f5f6f9', borderRadius: [8, 8, 0, 0] },
@@ -107,8 +104,27 @@ const courseDist = computed(() => {
     .map(([course, count]) => ({ course, count }))
 })
 
-// 容器高度随课程数走：每行 34px、下限保持 168px；固定矮容器会把多门课挤成一团且触发 ECharts 自动省略标签
-const distHeight = computed(() => Math.max(168, courseDist.value.length * 34 + 24))
+// 课程较多时分页浏览：搜索过滤 + «/» 翻页（ECharts 数据变化自带平滑过渡动画）
+const distSearch = ref('')
+const distPage = ref(1)
+const DIST_PAGE_SIZE = 8
+
+const distFiltered = computed(() => {
+  const q = distSearch.value.trim().toLowerCase()
+  if (!q) return courseDist.value
+  return courseDist.value.filter((r) => r.course.toLowerCase().includes(q))
+})
+
+const distPageCount = computed(() => Math.max(1, Math.ceil(distFiltered.value.length / DIST_PAGE_SIZE)))
+
+const distPageRows = computed(() => {
+  const page = Math.min(distPage.value, distPageCount.value)
+  return distFiltered.value.slice((page - 1) * DIST_PAGE_SIZE, page * DIST_PAGE_SIZE)
+})
+
+watch([distSearch, distPageCount], () => {
+  if (distPage.value > distPageCount.value) distPage.value = distPageCount.value
+})
 
 function distOption() {
   return {
@@ -124,13 +140,13 @@ function distOption() {
     xAxis: { type: 'value', show: false },
     yAxis: {
       type: 'category',
-      data: courseDist.value.map((r) => r.course).reverse(),
+      data: distPageRows.value.map((r) => r.course).reverse(),
       axisLine: { show: false }, axisTick: { show: false },
       axisLabel: { color: '#3d4351', fontSize: 12, fontWeight: 600, interval: 0 },
     },
     series: [{
       type: 'bar',
-      data: courseDist.value.map((r) => r.count).reverse(),
+      data: distPageRows.value.map((r) => r.count).reverse(),
       barWidth: 12,
       itemStyle: { borderRadius: 6, color: '#2a9d99' },
       label: { show: true, position: 'right', formatter: '{c} 份', color: '#5b6472', fontSize: 11 },
@@ -146,6 +162,11 @@ function initDist() {
 
 // 纪要数据后到时刷新课程分布（巡检数据异步加载）；行数变化带动容器高度变化，需 resize
 watch(courseDist, () => {
+  distChart?.setOption(distOption())
+  void nextTick(() => distChart?.resize())
+})
+// 搜索 / 翻页：过滤后重渲染（ECharts 数据变化自带平滑过渡）
+watch([distFiltered, () => distPageRows.value.map((r) => r.course).join('|')], () => {
   distChart?.setOption(distOption())
   void nextTick(() => distChart?.resize())
 })
@@ -234,10 +255,21 @@ const visibleEvents = computed<DashboardEvent[]>(() => {
           <div ref="trendRef" class="chart chart-trend" role="img" aria-label="近 7 日问答量柱状图"></div>
         </section>
 
-        <!-- 课程分布（ECharts） -->
+        <!-- 课程分布（ECharts）：搜索 + 分页浏览 -->
         <section class="card card-lg">
           <div class="h4 mb-sm">课程分布（按纪要数）</div>
-          <div ref="distRef" class="chart chart-dist" :style="{ height: distHeight + 'px' }" role="img" aria-label="课程分布条形图"></div>
+          <div class="dist-toolbar">
+            <div class="dist-search">
+              <AppIcon name="search" :size="14" />
+              <input v-model="distSearch" class="dist-search-input" placeholder="搜索课程" />
+            </div>
+            <div class="dist-pager">
+              <button class="dist-pager-btn" type="button" :disabled="distPage <= 1" aria-label="上一页" @click="distPage--">‹</button>
+              <span class="dist-pager-info">{{ distPage }} / {{ distPageCount }}</span>
+              <button class="dist-pager-btn" type="button" :disabled="distPage >= distPageCount" aria-label="下一页" @click="distPage++">›</button>
+            </div>
+          </div>
+          <div ref="distRef" class="chart chart-dist" role="img" aria-label="课程分布条形图"></div>
         </section>
       </div>
 
@@ -298,7 +330,15 @@ const visibleEvents = computed<DashboardEvent[]>(() => {
 /* ECharts 容器 */
 .chart { width: 100%; }
 .chart-trend { height: 250px; }
-.chart-dist { min-height: 168px; }
+.chart-dist { height: 320px; }
+.dist-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+.dist-search { display: flex; align-items: center; gap: 7px; border: 1px solid var(--line, #e5e7eb); border-radius: 10px; padding: 7px 12px; background: #fff; min-width: 200px; }
+.dist-search-input { border: none; outline: none; font-size: 13px; width: 100%; background: transparent; color: var(--ink, #262b35); }
+.dist-pager { display: flex; align-items: center; gap: 8px; }
+.dist-pager-btn { width: 30px; height: 30px; border: 1px solid var(--line, #e5e7eb); background: #fff; border-radius: 9px; font-size: 16px; line-height: 1; cursor: pointer; color: var(--ink, #262b35); display: flex; align-items: center; justify-content: center; transition: all 0.15s ease; }
+.dist-pager-btn:hover:not(:disabled) { border-color: #2a9d99; color: #2a9d99; }
+.dist-pager-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.dist-pager-info { font-size: 12px; color: var(--ink-2, #5b6472); font-variant-numeric: tabular-nums; min-width: 44px; text-align: center; }
 
 /* 词云 */
 .word-cloud { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }

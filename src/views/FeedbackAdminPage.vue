@@ -261,7 +261,7 @@ async function markDoneInModal() {
 .shot-img:hover { border-color: var(--primary); }
 
 /* 截图放大预览：铺满视口的暗色遮罩 + 居中大图，点击任意处关闭 */
-.preview-mask { z-index: 60; cursor: zoom-out; }
+.preview-mask { z-index: 200; cursor: zoom-out; }
 .preview-img {
   max-width: min(920px, 92vw); max-height: 88vh;
   border-radius: var(--radius-md); box-shadow: var(--shadow-card);
