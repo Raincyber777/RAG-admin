@@ -5,15 +5,18 @@
  * FAQ 管理可分别维护用户端 / 管理端两套常见问题（问题标题 + 解决描述）
  */
 import { ref, computed, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
 import { USER_ORIGIN, session, isSuper, accounts } from '@/store/auth'
+import { rampWarp, WARP_USER } from '@/state/spaceWarp'
 import { getRefresh, getToken } from '@/api/http'
 import { notes, qaRecords, quizItems, feedbacks, displayCourses } from '@/store/admin'
 import { faqs, addFaq, updateFaq, removeFaq, type FaqItem, type FaqScope } from '@/store/faq'
 import { tips, addTip, updateTip, removeTip, type TipItem, type TipScope } from '@/store/tips'
 
 const router = useRouter()
+const route = useRoute()
+const warpEnter = route.query.sso === '1'
 
 const greet = computed(() => {
   const h = new Date().getHours()
@@ -54,7 +57,10 @@ function enterUserSide() {
     t: getToken() || '',
     rt: getRefresh() || '',
   })
-  window.location.href = `${USER_ORIGIN}/studio?${q.toString()}`
+  rampWarp(WARP_USER)
+  window.setTimeout(() => {
+    window.location.href = `${USER_ORIGIN}/studio?${q.toString()}`
+  }, 420)
 }
 
 // ---------- FAQ 常见问题管理（用户端 / 管理端两套） ----------
@@ -227,7 +233,7 @@ async function confirmTipDelete() {
 </script>
 
 <template>
-  <div class="page">
+  <div class="page" :class="{ 'warp-enter': warpEnter }">
     <span class="deco p1" aria-hidden="true"></span>
     <span class="deco p2" aria-hidden="true"></span>
     <span class="deco p3" aria-hidden="true"></span>
@@ -488,6 +494,14 @@ async function confirmTipDelete() {
 
 <style scoped>
 .page { padding: 40px 36px 48px; max-width: 1080px; width: 100%; margin: 0 auto; position: relative; }
+.warp-enter { animation: warp-page-in 0.5s cubic-bezier(0.3, 0.7, 0.3, 1) 0.25s both; }
+@keyframes warp-page-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .warp-enter { animation-delay: 0s; animation-duration: 0.15s; }
+}
 /* 背景几何装饰 */
 .deco { position: absolute; pointer-events: none; opacity: 0.8; z-index: 0; }
 .p1 { top: -60px; right: -70px; width: 230px; height: 230px; background: var(--tint-lavender); border-radius: 0 0 0 100%; }
