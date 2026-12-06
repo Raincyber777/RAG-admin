@@ -8,7 +8,7 @@ import { ref, computed, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
 import { USER_ORIGIN, session, isSuper, accounts } from '@/store/auth'
-import { rampWarp, WARP_USER } from '@/state/spaceWarp'
+import { dimJump, WARP_PARAMS } from '@/state/spaceWarp'
 import { getRefresh, getToken } from '@/api/http'
 import { notes, qaRecords, quizItems, feedbacks, displayCourses } from '@/store/admin'
 import { faqs, addFaq, updateFaq, removeFaq, type FaqItem, type FaqScope } from '@/store/faq'
@@ -57,10 +57,10 @@ function enterUserSide() {
     t: getToken() || '',
     rt: getRefresh() || '',
   })
-  rampWarp(WARP_USER)
+  dimJump()
   window.setTimeout(() => {
     window.location.href = `${USER_ORIGIN}/studio?${q.toString()}`
-  }, 420)
+  }, WARP_PARAMS.jumpDelayMs)
 }
 
 // ---------- FAQ 常见问题管理（用户端 / 管理端两套） ----------
@@ -494,9 +494,9 @@ async function confirmTipDelete() {
 
 <style scoped>
 .page { padding: 40px 36px 48px; max-width: 1080px; width: 100%; margin: 0 auto; position: relative; }
-.warp-enter { animation: warp-page-in 0.5s cubic-bezier(0.3, 0.7, 0.3, 1) 0.25s both; }
+.warp-enter { animation: warp-page-in 0.5s cubic-bezier(0.3, 0.7, 0.3, 1) 0.05s both; }
 @keyframes warp-page-in {
-  from { opacity: 0; transform: translateY(16px); }
+  from { opacity: 0.25; transform: translateX(calc(var(--enter-x, 12px) * -1)) translateY(8px); }
   to { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {

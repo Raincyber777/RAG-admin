@@ -1,13 +1,17 @@
 import { reactive } from 'vue'
 
-/** 跨端转场状态：ramp=跳转前的全屏色彩渐入，flash=满屏，fade=淡出 */
-export const spaceWarp = reactive({
-  phase: 'idle' as 'idle' | 'dive' | 'ramp' | 'flash' | 'fade',
-  color: '#5645d4',
-})
+/** 跨端转场可调参数（安静版：无闪光，暗纱交叉淡化） */
+export const WARP_PARAMS = {
+  switchDuration: 520,
+  jumpDelayMs: 380,
+  starConvergence: 0.32,
+  pageEnterOffset: 12,
+}
 
-export const WARP_USER = '#ff6b35'
-export const WARP_ADMIN = '#5645d4'
+/** 转场状态：veil=暗纱渐入（跳转前），settle=淡出 */
+export const spaceWarp = reactive({
+  phase: 'idle' as 'idle' | 'veil' | 'settle',
+})
 
 let watchdog: ReturnType<typeof setTimeout> | null = null
 
@@ -16,13 +20,13 @@ function armWatchdog() {
   watchdog = setTimeout(() => { spaceWarp.phase = 'idle' }, 5000)
 }
 
-export function rampWarp(color: string) {
-  spaceWarp.color = color
-  spaceWarp.phase = 'ramp'
+/** 跳转用户端前：暗纱渐入，jumpDelayMs 后由调用方跳转 */
+export function dimJump() {
+  spaceWarp.phase = 'veil'
   armWatchdog()
 }
 
-export function fadeWarp() {
-  spaceWarp.phase = 'fade'
+export function settleWarp() {
+  spaceWarp.phase = 'settle'
   armWatchdog()
 }
