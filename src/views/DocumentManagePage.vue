@@ -147,7 +147,7 @@ function removeDoc(d: AdminDoc) {
   border: none; background: transparent; color: var(--steel);
   padding: 6px; border-radius: var(--radius-sm); display: flex;
 }
-.action-btn.danger:hover { color: var(--error); background: #fdecec; }
+.action-btn.danger:hover { color: var(--error); background: rgba(255, 107, 107, 0.12); }
 
 @media (max-width: 900px) {
   .page { padding: 20px 16px; }

@@ -244,7 +244,7 @@ async function confirmTipDelete() {
       <p class="date">{{ dateLabel }} · 欢迎回到智学纪要管理控制台</p>
 
       <div class="hero-actions">
-        <button class="btn btn-primary btn-lg enter-btn" @click="enterUserSide">
+        <button class="btn btn-accent btn-lg enter-btn" @click="enterUserSide">
           进入用户端 <AppIcon name="send" :size="15" />
         </button>
         <button class="btn btn-secondary btn-lg" @click="router.push('/admin/dashboard')">查看数据看板</button>

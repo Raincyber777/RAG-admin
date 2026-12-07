@@ -6,6 +6,9 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
+import GlowDot from '@/components/GlowDot.vue'
+import AdminStarfield from '@/components/AdminStarfield.vue'
+import BrandTopline from '@/components/BrandTopline.vue'
 import AnnouncementModal from '@/components/AnnouncementModal.vue'
 import { session, isSuper, logoutAdmin, ensureAccountsLoaded, ensureMe, USER_ORIGIN } from '@/store/auth'
 import LogoMark from '@/components/LogoMark.vue'
@@ -66,6 +69,8 @@ function handleLogout() {
 
 <template>
   <div class="shell">
+    <AdminStarfield :opacity="0.05" :density="0.5" show-lines line-color="rgba(255, 255, 255, 0.06)" />
+    <BrandTopline />
     <!-- 移动端顶栏 -->
     <header class="mobile-topbar">
       <button class="m-btn" @click="sidebarOpen = !sidebarOpen"><AppIcon name="menu" /></button>
@@ -93,6 +98,7 @@ function handleLogout() {
           :class="{ active: route.path === n.path }"
           @click="sidebarOpen = false"
         >
+          <GlowDot v-if="route.path === n.path" :size="6" color="#9d8cf1" pulse />
           <AppIcon :name="n.icon" :size="17" />
           <span>{{ n.label }}</span>
           <!-- 新公告角标：公告管理导航上的未读数 -->
@@ -142,7 +148,7 @@ function handleLogout() {
 </template>
 
 <style scoped>
-.shell { display: flex; height: 100%; background: var(--surface-soft); }
+.shell { position: relative; z-index: 1; display: flex; height: 100%; background: transparent; }
 
 .mobile-topbar {
   display: none; position: fixed; top: 0; left: 0; right: 0; z-index: 40;
@@ -154,7 +160,8 @@ function handleLogout() {
 
 .sidebar {
   width: 232px; flex-shrink: 0; display: flex; flex-direction: column;
-  background: var(--canvas); border-right: 1px solid var(--hairline);
+  background: rgba(16, 16, 18, 0.75); border-right: 1px solid rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
 }
 .brand {
   display: flex; align-items: center; gap: 10px; padding: 20px 16px;
@@ -172,6 +179,7 @@ function handleLogout() {
 }
 .nav-item:hover { background: var(--surface); color: var(--ink); }
 .nav-item.active { background: var(--tint-lavender); color: var(--brand-purple-800); }
+.nav-item .glow-dot { margin-right: -2px; }
 /* 新公告未读角标 */
 .nav-badge {
   margin-left: auto; min-width: 17px; height: 17px; padding: 0 5px;
@@ -190,7 +198,7 @@ function handleLogout() {
 .admin-card .m-btn:hover { color: var(--error); }
 
 .mask { display: none; }
-.content { flex: 1; min-width: 0; overflow-y: auto; display: flex; flex-direction: column; }
+.content { flex: 1; min-width: 0; overflow-y: auto; display: flex; flex-direction: column; background: rgba(18, 18, 20, 0.9); }
 
 @media (max-width: 900px) {
   .mobile-topbar { display: flex; }

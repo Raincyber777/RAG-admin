@@ -332,10 +332,10 @@ const visibleEvents = computed<DashboardEvent[]>(() => {
 .chart-trend { height: 250px; }
 .chart-dist { height: 320px; }
 .dist-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
-.dist-search { display: flex; align-items: center; gap: 7px; border: 1px solid var(--line, #e5e7eb); border-radius: 10px; padding: 7px 12px; background: #fff; min-width: 200px; }
+.dist-search { display: flex; align-items: center; gap: 7px; border: 1px solid var(--line, #e5e7eb); border-radius: 10px; padding: 7px 12px; background: var(--surface); min-width: 200px; }
 .dist-search-input { border: none; outline: none; font-size: 13px; width: 100%; background: transparent; color: var(--ink, #262b35); }
 .dist-pager { display: flex; align-items: center; gap: 8px; }
-.dist-pager-btn { width: 30px; height: 30px; border: 1px solid var(--line, #e5e7eb); background: #fff; border-radius: 9px; font-size: 16px; line-height: 1; cursor: pointer; color: var(--ink, #262b35); display: flex; align-items: center; justify-content: center; transition: all 0.15s ease; }
+.dist-pager-btn { width: 30px; height: 30px; border: 1px solid var(--line, #e5e7eb); background: var(--surface); border-radius: 9px; font-size: 16px; line-height: 1; cursor: pointer; color: var(--ink, #262b35); display: flex; align-items: center; justify-content: center; transition: all 0.15s ease; }
 .dist-pager-btn:hover:not(:disabled) { border-color: #2a9d99; color: #2a9d99; }
 .dist-pager-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 .dist-pager-info { font-size: 12px; color: var(--ink-2, #5b6472); font-variant-numeric: tabular-nums; min-width: 44px; text-align: center; }

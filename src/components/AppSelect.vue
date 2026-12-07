@@ -253,7 +253,7 @@ onBeforeUnmount(() => {
   transition: all 0.12s ease;
 }
 .as-act.rename:hover { background: var(--tint-lavender); color: var(--primary); }
-.as-act.danger:hover { background: #fdecec; color: var(--error); }
+.as-act.danger:hover { background: rgba(255, 107, 107, 0.12); color: var(--error); }
 
 /* 入场动画 */
 .as-drop-enter-active, .as-drop-leave-active { transition: opacity 0.15s ease, transform 0.15s ease; }
