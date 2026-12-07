@@ -8,7 +8,6 @@ import { useRouter, useRoute } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
 import GlowDot from '@/components/GlowDot.vue'
 import AdminStarfield from '@/components/AdminStarfield.vue'
-import BrandTopline from '@/components/BrandTopline.vue'
 import AnnouncementModal from '@/components/AnnouncementModal.vue'
 import { session, isSuper, logoutAdmin, ensureAccountsLoaded, ensureMe, USER_ORIGIN } from '@/store/auth'
 import LogoMark from '@/components/LogoMark.vue'
@@ -70,7 +69,6 @@ function handleLogout() {
 <template>
   <div class="shell">
     <AdminStarfield :opacity="0.05" :density="0.5" show-lines line-color="rgba(255, 255, 255, 0.06)" />
-    <BrandTopline />
     <!-- 移动端顶栏 -->
     <header class="mobile-topbar">
       <button class="m-btn" @click="sidebarOpen = !sidebarOpen"><AppIcon name="menu" /></button>
