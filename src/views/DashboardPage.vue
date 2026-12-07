@@ -27,10 +27,10 @@ const stats = computed(() => {
   const quizCount = quizItems.length || summary.value?.quiz_items || 0
   const pendingCount = feedbacks.filter((f) => f.status === '待处理').length || summary.value?.pending_feedbacks || 0
   return [
-    { label: '用户总数', value: userCount, icon: 'users', tint: 'st-lavender', delta: delta7(dashboardCounts.value.users_7d, '人') },
-    { label: '课堂纪要', value: noteCount, icon: 'book', tint: 'st-sky', delta: delta7(dashboardCounts.value.notes_7d, '份') },
-    { label: '问答记录', value: qaCount, icon: 'chat', tint: 'st-mint', delta: `近 7 日 ${weeklyQa.value.reduce((s, w) => s + w.count, 0)} 次` },
-    { label: '练习题库', value: quizCount, icon: 'edit', tint: 'st-peach', delta: `覆盖 ${new Set(notes.map((n) => n.course)).size} 门课程` },
+    { label: '用户总数', value: userCount, icon: 'users', tint: 'st-primary', delta: delta7(dashboardCounts.value.users_7d, '人') },
+    { label: '课堂纪要', value: noteCount, icon: 'book', tint: 'st-primary', delta: delta7(dashboardCounts.value.notes_7d, '份') },
+    { label: '问答记录', value: qaCount, icon: 'chat', tint: 'st-primary', delta: `近 7 日 ${weeklyQa.value.reduce((s, w) => s + w.count, 0)} 次` },
+    { label: '练习题库', value: quizCount, icon: 'edit', tint: 'st-primary', delta: `覆盖 ${new Set(notes.map((n) => n.course)).size} 门课程` },
     { label: '待处理反馈', value: pendingCount, icon: 'flag', tint: 'st-rose', delta: pendingCount ? '需要尽快处理' : '暂无待办' },
   ]
 })
@@ -315,10 +315,7 @@ const visibleEvents = computed<DashboardEvent[]>(() => {
 .stat-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 16px; }
 .stat-card { display: flex; align-items: flex-start; gap: 12px; padding: 16px; }
 .stat-ico { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.st-lavender { background: var(--tint-lavender); color: var(--primary); }
-.st-sky { background: var(--tint-sky); color: var(--link-blue); }
-.st-mint { background: var(--tint-mint); color: var(--brand-green); }
-.st-peach { background: var(--tint-peach); color: var(--brand-orange); }
+.st-primary { background: var(--tint-lavender); color: var(--primary); }
 .st-rose { background: var(--tint-rose); color: var(--error); }
 .stat-value { font-size: 22px; font-weight: 800; letter-spacing: -0.3px; line-height: 1.2; }
 .stat-label { font-size: 12.5px; color: var(--slate); }

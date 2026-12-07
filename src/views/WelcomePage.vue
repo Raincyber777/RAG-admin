@@ -35,10 +35,10 @@ const pendingCount = computed(() => feedbacks.filter((f) => f.status === '待处
 const roleLabel = computed(() => (isSuper.value ? '超级管理员' : '管理员'))
 
 const stats = computed(() => [
-  { label: '用户总数', value: userCount.value, icon: 'users', tint: 'st-lavender', unit: '人' },
-  { label: '课堂纪要', value: notes.length, icon: 'book', tint: 'st-sky', unit: '份' },
-  { label: '问答记录', value: qaRecords.length, icon: 'chat', tint: 'st-mint', unit: '条' },
-  { label: '待处理反馈', value: pendingCount.value, icon: 'flag', tint: 'st-peach', unit: '条' },
+  { label: '用户总数', value: userCount.value, icon: 'users', tint: 'st-primary', unit: '人' },
+  { label: '课堂纪要', value: notes.length, icon: 'book', tint: 'st-primary', unit: '份' },
+  { label: '问答记录', value: qaRecords.length, icon: 'chat', tint: 'st-primary', unit: '条' },
+  { label: '待处理反馈', value: pendingCount.value, icon: 'flag', tint: 'st-primary', unit: '条' },
 ])
 
 const quizTotal = computed(() => quizItems.length)

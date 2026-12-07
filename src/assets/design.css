@@ -12,7 +12,7 @@
   --brand-navy-deep: #070f24;
   --brand-navy-mid: #1a2a52;
   --link-blue: #5cb1ff;
-  --brand-orange: #ff6b35;
+  --brand-orange: #ff8a5c;
   --brand-pink: #ff64c8;
   --brand-purple: #ffb489;
   --brand-purple-300: rgba(255, 107, 53, 0.35);
@@ -24,19 +24,19 @@
 
   /* 卡片底色（暗色半透明） */
   --tint-peach: rgba(255, 107, 53, 0.12);
-  --tint-rose: rgba(255, 100, 200, 0.1);
-  --tint-mint: rgba(46, 196, 98, 0.13);
-  --tint-lavender: rgba(255, 138, 76, 0.12);
-  --tint-sky: rgba(64, 156, 255, 0.13);
-  --tint-yellow: rgba(245, 215, 94, 0.11);
-  --tint-yellow-bold: rgba(245, 215, 94, 0.2);
-  --tint-cream: rgba(255, 255, 255, 0.05);
-  --tint-gray: rgba(255, 255, 255, 0.06);
+  --tint-rose: rgba(255, 255, 255, 0.045);
+  --tint-mint: rgba(85, 209, 135, 0.1);
+  --tint-lavender: rgba(157, 140, 241, 0.13);
+  --tint-sky: rgba(255, 255, 255, 0.045);
+  --tint-yellow: rgba(255, 190, 85, 0.1);
+  --tint-yellow-bold: rgba(255, 190, 85, 0.18);
+  --tint-cream: rgba(255, 255, 255, 0.045);
+  --tint-gray: rgba(255, 255, 255, 0.045);
 
   /* 表面 */
-  --canvas: rgba(26, 26, 29, 0.92);
-  --surface: #222226;
-  --surface-soft: #26262b;
+  --canvas: rgba(26, 30, 50, 0.82);
+  --surface: rgba(34, 38, 58, 0.85);
+  --surface-soft: rgba(38, 43, 64, 0.8);
   --hairline: rgba(255, 255, 255, 0.06);
   --hairline-soft: rgba(255, 255, 255, 0.05);
   --hairline-strong: rgba(255, 255, 255, 0.14);
@@ -53,9 +53,9 @@
   --on-dark-muted: #8b8a96;
 
   /* 语义色 */
-  --success: #2fbf52;
+  --success: #55d187;
   --warning: #ff8a4c;
-  --error: #ff6b6b;
+  --error: #ff7a7a;
 
   /* 圆角 */
   --radius-xs: 4px;
@@ -66,7 +66,7 @@
   --radius-full: 9999px;
 
   /* 阴影 */
-  --shadow-card: rgba(0, 0, 0, 0.5) 0px 4px 16px 0px;
+  --shadow-card: rgba(4, 8, 20, 0.45) 0px 4px 16px 0px;
   --shadow-mockup: rgba(0, 0, 0, 0.6) 0px 24px 48px -8px;
   --shadow-modal: rgba(0, 0, 0, 0.55) 0px 16px 48px -8px;
 
@@ -101,7 +101,7 @@ body {
   font-size: 14px;
   line-height: 1.5;
   color: var(--ink);
-  background: #121214;
+  background: #0d1020;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -384,7 +384,7 @@ input[type='range']::-webkit-slider-thumb {
 .el-select__wrapper,
 .el-input__wrapper,
 .el-textarea__inner {
-  --el-bg-color: #1a1a20;
+  --el-bg-color: #1d2236;
   --el-text-color-regular: #ededed;
   --el-text-color-placeholder: #6b6a78;
   --el-border-color: rgba(255, 255, 255, 0.14);
@@ -401,7 +401,7 @@ input[type='range']::-webkit-slider-thumb {
 .el-select-dropdown,
 .el-picker__popper {
   --el-bg-color-overlay: #1a1a20;
-  background: #1a1a20; border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  background: #1d2236; border: 1px solid rgba(255, 255, 255, 0.1) !important;
   color: #ededed;
 }
 .el-select-dropdown__item { color: #d6d5dc; }
@@ -424,8 +424,8 @@ input[type='range']::-webkit-slider-thumb {
   --el-button-hover-text-color: #fff;
 }
 .el-message-box, .el-dialog {
-  --el-dialog-bg-color: #1a1a20;
-  background: #1a1a20; border: 1px solid rgba(255, 255, 255, 0.1);
+  --el-dialog-bg-color: #1d2236;
+  background: #1d2236; border: 1px solid rgba(255, 255, 255, 0.1);
 }
 .el-message-box__title, .el-message-box__content, .el-dialog__title {
   color: #ededed;

@@ -160,7 +160,7 @@ function handleLogout() {
 
 .sidebar {
   width: 232px; flex-shrink: 0; display: flex; flex-direction: column;
-  background: rgba(16, 16, 18, 0.75); border-right: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(20, 24, 40, 0.75); border-right: 1px solid rgba(255, 255, 255, 0.06);
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
 }
 .brand {
@@ -198,7 +198,7 @@ function handleLogout() {
 .admin-card .m-btn:hover { color: var(--error); }
 
 .mask { display: none; }
-.content { flex: 1; min-width: 0; overflow-y: auto; display: flex; flex-direction: column; background: rgba(18, 18, 20, 0.9); }
+.content { flex: 1; min-width: 0; overflow-y: auto; display: flex; flex-direction: column; background: rgba(13, 16, 32, 0.55); }
 
 @media (max-width: 900px) {
   .mobile-topbar { display: flex; }
