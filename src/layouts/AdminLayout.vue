@@ -7,6 +7,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
 import GlowDot from '@/components/GlowDot.vue'
+import { toggleTheme, getTheme } from '@/utils/theme'
 import AdminStarfield from '@/components/AdminStarfield.vue'
 import AnnouncementModal from '@/components/AnnouncementModal.vue'
 import { session, isSuper, logoutAdmin, ensureAccountsLoaded, ensureMe, USER_ORIGIN } from '@/store/auth'
@@ -69,6 +70,9 @@ function handleLogout() {
 <template>
   <div class="shell">
     <AdminStarfield :opacity="0.05" :density="0.5" show-lines line-color="rgba(255, 255, 255, 0.06)" />
+    <button class="theme-toggle" :title="getTheme() === 'light' ? '切换深色' : '切换白天'" :aria-label="getTheme() === 'light' ? '切换深色' : '切换白天'" @click="toggleTheme()">
+      <AppIcon :name="getTheme() === 'light' ? 'moon' : 'sun'" :size="16" />
+    </button>
     <!-- 移动端顶栏 -->
     <header class="mobile-topbar">
       <button class="m-btn" @click="sidebarOpen = !sidebarOpen"><AppIcon name="menu" /></button>
@@ -147,6 +151,15 @@ function handleLogout() {
 
 <style scoped>
 .shell { position: relative; z-index: 1; display: flex; height: 100%; background: transparent; }
+.theme-toggle {
+  position: fixed; top: 18px; right: 18px; z-index: 40;
+  width: 32px; height: 32px; border-radius: 50%;
+  border: 1px solid var(--border); background: color-mix(in srgb, var(--bg-card) 85%, transparent);
+  color: var(--text-secondary); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s ease;
+}
+.theme-toggle:hover { color: var(--accent); border-color: var(--accent); }
 
 .mobile-topbar {
   display: none; position: fixed; top: 0; left: 0; right: 0; z-index: 40;
@@ -158,7 +171,7 @@ function handleLogout() {
 
 .sidebar {
   width: 232px; flex-shrink: 0; display: flex; flex-direction: column;
-  background: rgba(20, 24, 40, 0.75); border-right: 1px solid rgba(255, 255, 255, 0.06);
+  background: color-mix(in srgb, var(--bg-card) 88%, transparent); border-right: 1px solid var(--border);
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
 }
 .brand {
@@ -196,7 +209,7 @@ function handleLogout() {
 .admin-card .m-btn:hover { color: var(--error); }
 
 .mask { display: none; }
-.content { flex: 1; min-width: 0; overflow-y: auto; display: flex; flex-direction: column; background: rgba(13, 16, 32, 0.55); }
+.content { flex: 1; min-width: 0; overflow-y: auto; display: flex; flex-direction: column; background: color-mix(in srgb, var(--bg-page) 55%, transparent); }
 
 @media (max-width: 900px) {
   .mobile-topbar { display: flex; }
