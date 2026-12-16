@@ -77,7 +77,7 @@ function removeUser(u: AdminUser) {
           <tr v-for="u in filtered" :key="u.id">
             <td>
               <div class="flex items-center gap-sm">
-                <div class="avatar avatar-sm" :style="{ background: u.status === 'disabled' ? '#bbb8b1' : '#5645d4' }">{{ u.name[0] }}</div>
+                <div class="avatar avatar-sm" :style="{ background: u.status === 'disabled' ? 'var(--text-weak)' : 'var(--accent)' }">{{ u.name[0] }}</div>
                 <div>
                   <div class="u-name">{{ u.name }}</div>
                   <div class="text-caption">{{ u.email }}</div>

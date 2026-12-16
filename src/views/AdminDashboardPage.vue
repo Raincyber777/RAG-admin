@@ -3,9 +3,10 @@
  * 管理端 · 系统总览仪表盘
  * 核心指标 / 问答请求趋势 / 用户活跃 TOP / 资源占用
  */
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import * as echarts from 'echarts'
 import AppIcon from '@/components/AppIcon.vue'
+import { chartColors, theme } from '@/utils/theme'
 
 const metrics = [
   { label: '注册用户总数', value: '1,284', unit: '人', delta: '今日 +17', tint: 'tint-sky', icon: 'users' },
@@ -18,6 +19,7 @@ const metrics = [
 
 const trendRef = ref<HTMLDivElement>()
 const userRef = ref<HTMLDivElement>()
+const QPS = [620, 700, 810, 760, 930, 1040, 980, 1120, 1210, 1090, 1260, 1380, 1290, 1862]
 let charts: echarts.ECharts[] = []
 
 function initCharts() {
@@ -27,54 +29,76 @@ function initCharts() {
       d.setDate(d.getDate() - 13 + i)
       return `${d.getMonth() + 1}/${d.getDate()}`
     })
-    const qps = [620, 700, 810, 760, 930, 1040, 980, 1120, 1210, 1090, 1260, 1380, 1290, 1862]
+    const qps = QPS
     const c = echarts.init(trendRef.value)
-    c.setOption({
-      grid: { top: 36, left: 52, right: 16, bottom: 28 },
-      tooltip: { trigger: 'axis' },
-      xAxis: { type: 'category', data: days, axisLine: { lineStyle: { color: '#c8c4be' } }, axisLabel: { color: '#787671' } },
-      yAxis: { type: 'value', splitLine: { lineStyle: { color: '#ede9e4' } }, axisLabel: { color: '#787671' } },
-      series: [
-        {
-          name: '问答请求量',
-          type: 'bar',
-          data: qps,
-          barWidth: 16,
-          itemStyle: { borderRadius: [5, 5, 0, 0], color: '#5645d4' },
-        },
-      ],
-    })
+    c.setOption(trendOption(days, qps))
     charts.push(c)
   }
 
   if (userRef.value) {
     const c = echarts.init(userRef.value)
-    c.setOption({
-      grid: { top: 8, left: 70, right: 40, bottom: 8 },
-      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-      xAxis: { type: 'value', show: false },
-      yAxis: {
-        type: 'category',
-        data: ['林小智', '孙研发', '王文档', '赵提问', '周运营'],
-        inverse: true,
-        axisLine: { show: false },
-        axisTick: { show: false },
-        axisLabel: { color: '#37352f', fontSize: 12.5 },
-      },
-      series: [
-        {
-          type: 'bar',
-          data: [326, 204, 158, 89, 45],
-          barWidth: 14,
-          itemStyle: { borderRadius: 7, color: '#7b3ff2' },
-          showBackground: true,
-          backgroundStyle: { color: '#ede9e4', borderRadius: 7 },
-        },
-      ],
-    })
+    c.setOption(userOption())
     charts.push(c)
   }
 }
+
+/** 图表配色跟随昼夜主题（chartColors 与用户端同源） */
+function trendOption(days: string[], qps: number[]) {
+  const cc = chartColors()
+  return {
+    grid: { top: 36, left: 52, right: 16, bottom: 28 },
+    tooltip: { trigger: 'axis', backgroundColor: cc.card, borderColor: cc.border, textStyle: { color: cc.label } },
+    xAxis: { type: 'category', data: days, axisLine: { lineStyle: { color: cc.grid } }, axisLabel: { color: cc.axis } },
+    yAxis: { type: 'value', splitLine: { lineStyle: { color: cc.grid } }, axisLabel: { color: cc.axis } },
+    series: [
+      {
+        name: '问答请求量',
+        type: 'bar',
+        data: qps,
+        barWidth: 16,
+        itemStyle: { borderRadius: [5, 5, 0, 0], color: cc.accent },
+      },
+    ],
+  }
+}
+
+function userOption() {
+  const cc = chartColors()
+  return {
+    grid: { top: 8, left: 70, right: 40, bottom: 8 },
+    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, backgroundColor: cc.card, borderColor: cc.border, textStyle: { color: cc.label } },
+    xAxis: { type: 'value', show: false },
+    yAxis: {
+      type: 'category',
+      data: ['林小智', '孙研发', '王文档', '赵提问', '周运营'],
+      inverse: true,
+      axisLine: { show: false },
+      axisTick: { show: false },
+      axisLabel: { color: cc.label, fontSize: 12.5 },
+    },
+    series: [
+      {
+        type: 'bar',
+        data: [326, 204, 158, 89, 45],
+        barWidth: 14,
+        itemStyle: { borderRadius: 7, color: cc.accent },
+        showBackground: true,
+        backgroundStyle: { color: cc.track, borderRadius: 7 },
+      },
+    ],
+  }
+}
+
+// 昼夜切换时重灌图表配色
+watch(theme, () => {
+  const days = Array.from({ length: 14 }, (_, i) => {
+    const d = new Date()
+    d.setDate(d.getDate() - 13 + i)
+    return `${d.getMonth() + 1}/${d.getDate()}`
+  })
+  if (charts[0]) charts[0].setOption(trendOption(days, QPS))
+  if (charts[1]) charts[1].setOption(userOption())
+})
 
 function resize() {
   charts.forEach((c) => c.resize())

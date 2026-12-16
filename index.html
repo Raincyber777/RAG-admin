@@ -5,6 +5,18 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate icon" href="/favicon.ico" />
     <script>
+      // 主题防闪烁：Vue 挂载前先定 data-theme（localStorage 用户选择优先，否则跟随系统）
+      ;(function () {
+        try {
+          var t = localStorage.getItem('zy_theme')
+          if (t !== 'dark' && t !== 'light') {
+            t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+          }
+          document.documentElement.dataset.theme = t
+        } catch (e) { /* 忽略隐私模式异常，走 main.ts 默认 */ }
+      })()
+    </script>
+    <script>
       // 动态站点图标：Chrome/Edge 不播放 SVG 图标里的 SMIL 动画，用 canvas 逐帧重绘
       // （星标呼吸 + 紫晕收放 + 星尖闪烁）换 dataURL 驱动；Firefox 由上面的 SVG 动画驱动，
       // 本脚本兼容接管。系统开启「减少动效」时不播放。

@@ -13,25 +13,25 @@ const uid = Math.random().toString(36).slice(2, 8)
 <template>
   <svg :width="size || 26" :height="size || 26" viewBox="0 0 32 32" fill="none" class="logo-mark" aria-hidden="true">
     <defs>
-      <!-- 深空方砖：左上微亮 → 右下深黑蓝 -->
+      <!-- 品牌方砖：智慧蓝深海军，左上微亮 → 右下深 -->
       <linearGradient :id="`lm-tile-${uid}`" x1="5" y1="3" x2="27" y2="29" gradientUnits="userSpaceOnUse">
-        <stop stop-color="#1e2249" />
-        <stop offset="1" stop-color="#0a0c1e" />
+        <stop stop-color="#1d3a6e" />
+        <stop offset="1" stop-color="#0f1f3a" />
       </linearGradient>
-      <!-- 主星填充：淡紫水晶 ↔ 亮紫缓慢流动 -->
+      <!-- 主星填充：浅蓝水晶 ↔ 智慧蓝缓慢流动 -->
       <linearGradient :id="`lm-star-${uid}`" x1="9" y1="6" x2="25" y2="25" gradientUnits="userSpaceOnUse">
-        <stop stop-color="#d9d3fd">
-          <animate attributeName="stop-color" values="#d9d3fd;#c0b4f9;#9d8cf1;#c0b4f9;#d9d3fd" dur="6s" repeatCount="indefinite" />
+        <stop stop-color="#dfe9ff">
+          <animate attributeName="stop-color" values="#dfe9ff;#9dbcff;#4d7bff;#9dbcff;#dfe9ff" dur="6s" repeatCount="indefinite" />
         </stop>
-        <stop offset="1" stop-color="#9d8cf1">
-          <animate attributeName="stop-color" values="#9d8cf1;#d9d3fd;#c0b4f9;#d9d3fd;#9d8cf1" dur="6s" repeatCount="indefinite" />
+        <stop offset="1" stop-color="#315efb">
+          <animate attributeName="stop-color" values="#315efb;#dfe9ff;#9dbcff;#dfe9ff;#315efb" dur="6s" repeatCount="indefinite" />
         </stop>
       </linearGradient>
     </defs>
 
     <!-- 深空方砖（带一点顶缘高光描边） -->
     <rect x="1" y="1" width="30" height="30" rx="9" :fill="`url(#lm-tile-${uid})`" />
-    <rect x="1.5" y="1.5" width="29" height="29" rx="8.5" stroke="#8f84f0" stroke-opacity="0.22" />
+    <rect x="1.5" y="1.5" width="29" height="29" rx="8.5" stroke="var(--accent)" stroke-opacity="0.22" />
 
     <!-- 主星：缓呼吸缩放 -->
     <path
@@ -44,7 +44,7 @@ const uid = Math.random().toString(36).slice(2, 8)
       <path
         class="lm-mini"
         d="M0 -2.6C0.25 -1 1 -0.25 2.6 0C1 0.25 0.25 1 0 2.6C-0.25 1 -1 0.25 -2.6 0C-1 -0.25 -0.25 -1 0 -2.6Z"
-        fill="#cfc7fb"
+        fill="#9db9ff"
       >
         <animate attributeName="opacity" values="0;0;0.95;0;0" keyTimes="0;0.38;0.47;0.58;1" dur="4.6s" repeatCount="indefinite" />
       </path>
@@ -80,7 +80,7 @@ const uid = Math.random().toString(36).slice(2, 8)
   55% { transform: rotate(34deg) scale(1.12); }
 }
 @keyframes lm-glow {
-  0%, 100% { filter: drop-shadow(0 0 2px rgba(150, 134, 240, 0.28)); }
-  50% { filter: drop-shadow(0 0 7px rgba(178, 164, 250, 0.55)); }
+  0%, 100% { filter: drop-shadow(0 0 2px rgba(49, 94, 251, 0.25)); }
+  50% { filter: drop-shadow(0 0 7px rgba(93, 133, 251, 0.5)); }
 }
 </style>

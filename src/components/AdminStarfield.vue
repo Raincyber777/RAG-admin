@@ -68,13 +68,13 @@ function step(t: number) {
     const py = (pointer.y - 0.5) * 8 * s.z
     const light = theme.value === 'light'
     ctx.globalAlpha = Math.max(0.04, (light ? 0.3 : 0.4) + 0.3 * Math.sin(t * 0.0011 + s.tw))
-    ctx.fillStyle = light ? (s.warm ? '#9d8cf1' : '#9a9a9a') : (s.warm ? '#c9b8ff' : '#dfe2ea')
+    ctx.fillStyle = light ? (s.warm ? '#8fb3ea' : '#a8bce0') : (s.warm ? '#829bff' : '#9db2dd')
     ctx.beginPath()
     ctx.arc(s.x + px, s.y + py, s.r, 0, Math.PI * 2)
     ctx.fill()
   }
   if (props.showLines) {
-    ctx.strokeStyle = theme.value === 'light' ? 'rgba(0, 0, 0, 0.07)' : props.lineColor
+    ctx.strokeStyle = theme.value === 'light' ? 'rgba(141, 168, 213, 0.16)' : props.lineColor
     ctx.lineWidth = 1
     const R = 110
     for (let i = 0; i < stars.length; i++) {

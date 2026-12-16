@@ -283,7 +283,7 @@ async function confirmBatchDelete() {
 .batch-bar { display: flex; align-items: center; gap: 10px; background: var(--tint-rose, #feeceb); border-radius: var(--radius-md); padding: 9px 14px; margin-bottom: 12px; }
 .batch-count { font-size: 13px; font-weight: 600; color: #d92d20; margin-right: auto; }
 .qa-check { display: flex; align-items: center; flex-shrink: 0; cursor: pointer; }
-.row-check { width: 17px; height: 17px; accent-color: var(--brand-purple, #5645d4); cursor: pointer; }
+.row-check { width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer; }
 .sel-all { display: inline-flex; align-items: center; gap: 6px; margin-left: 12px; cursor: pointer; user-select: none; }
 .modal-sm { max-width: 440px; width: 100%; }
 .hint-err { font-size: 13px; color: #d92d20; margin-bottom: 10px; }

@@ -495,7 +495,7 @@ async function confirmBatchReset() {
 }
 .batch-count { font-size: 13px; font-weight: 600; color: var(--brand-purple-800); margin-right: auto; }
 .th-check, .td-check { width: 40px; }
-.row-check { width: 15px; height: 15px; accent-color: var(--brand-purple, #5645d4); cursor: pointer; }
+.row-check { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; }
 
 /* 分页条（与工作台 FAQ 管理卡一致） */
 .pager { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 12px; flex-wrap: wrap; }

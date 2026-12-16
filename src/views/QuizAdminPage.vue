@@ -261,7 +261,7 @@ async function confirmBatchDelete() {
 .quiz-list { display: flex; flex-direction: column; gap: 10px; }
 .quiz-row { display: flex; align-items: center; gap: 14px; padding: 15px 18px; cursor: pointer; width: 100%; text-align: left; }
 .quiz-check { display: flex; align-items: center; flex-shrink: 0; cursor: pointer; }
-.row-check { width: 17px; height: 17px; accent-color: var(--brand-purple, #5645d4); cursor: pointer; }
+.row-check { width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer; }
 /* 多选批量操作 */
 .batch-bar { display: flex; align-items: center; gap: 10px; background: var(--tint-rose, #feeceb); border-radius: var(--radius-md); padding: 9px 14px; margin-bottom: 12px; }
 .batch-count { font-size: 13px; font-weight: 600; color: #d92d20; margin-right: auto; }

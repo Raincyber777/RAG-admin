@@ -1,9 +1,9 @@
 <script setup lang="ts">
 /**
- * 管理控制台布局：浅色侧边栏（与用户端同一设计系统）+ 内容区
+ * 管理控制台布局（与用户端同壳层）：悬浮玻璃 rail（悬停展开）+ 命令栏 + 卡片堆内容区
  * 「账号管理」统一管理用户与管理员账号（管理员分类仅超管可见）；管理员与用户一样可进入个人设置
  */
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
 import GlowDot from '@/components/GlowDot.vue'
@@ -37,6 +37,20 @@ const visibleNavs = computed(() => navs)
 
 const roleLabel = computed(() => (isSuper.value ? '超级管理员' : '管理员'))
 const initial = computed(() => (session.value?.name || '管')[0])
+const currentPageLabel = computed(() => navs.find((n) => n.path === route.path)?.label ?? '')
+
+/** 切页洗牌动效：路由变化 → 主卡后移再回前 + 幽灵层重排（reduced-motion 不播） */
+const shuffling = ref(false)
+let shuffleTimer: ReturnType<typeof setTimeout> | null = null
+watch(() => route.path, () => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  shuffling.value = false
+  requestAnimationFrame(() => {
+    shuffling.value = true
+    if (shuffleTimer) clearTimeout(shuffleTimer)
+    shuffleTimer = setTimeout(() => { shuffling.value = false }, 560)
+  })
+})
 
 const showLogoutConfirm = ref(false)
 
@@ -69,68 +83,83 @@ function handleLogout() {
 
 <template>
   <div class="shell">
-    <AdminStarfield :opacity="0.05" :density="0.5" show-lines line-color="rgba(255, 255, 255, 0.06)" />
-    <button class="theme-toggle" :title="getTheme() === 'light' ? '切换深色' : '切换白天'" :aria-label="getTheme() === 'light' ? '切换深色' : '切换白天'" @click="toggleTheme()">
-      <AppIcon :name="getTheme() === 'light' ? 'moon' : 'sun'" :size="16" />
-    </button>
-    <!-- 移动端顶栏 -->
-    <header class="mobile-topbar">
-      <button class="m-btn" @click="sidebarOpen = !sidebarOpen"><AppIcon name="menu" /></button>
-      <span class="h4">智学纪要 · 管理控制台</span>
-    </header>
+    <AdminStarfield :opacity="0.3" :density="0.5" show-lines line-color="rgba(143, 166, 214, 0.14)" />
 
-    <!-- 侧边栏 -->
-    <aside class="sidebar" :class="{ open: sidebarOpen }">
-      <div class="brand" @click="router.push('/admin/welcome')">
-        <div class="brand-logo">
-          <LogoMark :size="26" />
-        </div>
-        <div>
-          <div class="brand-name">智学纪要</div>
-          <div class="brand-sub">管理控制台</div>
-        </div>
+    <!-- 悬浮玻璃 rail（悬停展开；移动端抽屉） -->
+    <aside class="rail" :class="{ open: sidebarOpen }">
+      <div class="rail-brand" @click="router.push('/admin/welcome')">
+        <LogoMark :size="24" />
+        <span class="rail-brand-name">管理控制台</span>
       </div>
 
-      <nav class="nav">
+      <nav class="rail-nav">
         <router-link
           v-for="n in visibleNavs"
           :key="n.path"
           :to="n.path"
-          class="nav-item"
+          class="rail-item"
           :class="{ active: route.path === n.path }"
+          :title="n.label"
           @click="sidebarOpen = false"
         >
-          <GlowDot v-if="route.path === n.path" :size="6" color="#9d8cf1" pulse />
-          <AppIcon :name="n.icon" :size="17" />
-          <span>{{ n.label }}</span>
-          <!-- 新公告角标：公告管理导航上的未读数 -->
-          <span v-if="n.path === '/admin/announcements' && unreadCount > 0" class="nav-badge">{{ badgeText(unreadCount) }}</span>
+          <span class="rail-ico">
+            <GlowDot v-if="route.path === n.path" :size="5" color="var(--accent)" pulse class="rail-glow" />
+            <AppIcon :name="n.icon" :size="19" />
+          </span>
+          <span class="rail-label">{{ n.label }}</span>
+          <span v-if="n.path === '/admin/announcements' && unreadCount > 0" class="rail-badge">{{ badgeText(unreadCount) }}</span>
         </router-link>
       </nav>
 
-      <div class="sidebar-footer">
-        <div class="admin-card">
+      <div class="rail-foot">
+        <div class="rail-user-card">
           <img v-if="session?.avatar" :src="session.avatar" class="avatar avatar-photo" :alt="session.name + ' 的头像'" />
           <div v-else class="avatar" :class="isSuper ? 'avatar-super' : 'avatar-admin'">{{ initial }}</div>
-          <div class="flex-1 ellipsis">
-            <div class="admin-name-row">
-              <span class="admin-name ellipsis">{{ session?.name || '管理员' }}</span>
+          <div class="rail-user">
+            <div class="user-name-row">
+              <span class="user-name ellipsis">{{ session?.name || '管理员' }}</span>
               <span class="tag" :class="isSuper ? 'tag-purple' : 'tag-blue'">{{ roleLabel }}</span>
             </div>
-            <div class="admin-mail ellipsis">{{ session?.email || '—' }}</div>
+            <div class="user-mail ellipsis">{{ session?.email || '—' }}</div>
           </div>
-          <button class="m-btn" title="退出登录" aria-label="退出登录" @click="showLogoutConfirm = true"><AppIcon name="logout" :size="15" /></button>
         </div>
+        <button class="rail-item" title="退出登录" @click="showLogoutConfirm = true">
+          <span class="rail-ico"><AppIcon name="logout" :size="17" /></span>
+          <span class="rail-label">退出登录</span>
+        </button>
       </div>
     </aside>
 
-    <!-- 遮罩（移动端） -->
+    <!-- 遮罩（移动端抽屉） -->
     <div v-if="sidebarOpen" class="mask" @click="sidebarOpen = false"></div>
 
-    <!-- 内容区 -->
-    <main class="content">
-      <router-view />
-    </main>
+    <!-- 工作区：命令栏 + 卡片堆内容区（页面=浮层卡片，切页洗牌动效） -->
+    <div class="workspace">
+      <header class="cmd-bar">
+        <button class="cmd-menu" @click="sidebarOpen = !sidebarOpen"><AppIcon name="menu" :size="18" /></button>
+        <div class="cmd-title">
+          <GlowDot :size="7" color="var(--accent)" pulse />
+          <span class="cmd-page">{{ currentPageLabel }}</span>
+        </div>
+        <div class="cmd-right">
+          <button class="cmd-theme" :title="getTheme() === 'light' ? '切换夜间模式' : '切换白天模式'" :aria-label="getTheme() === 'light' ? '切换夜间模式' : '切换白天模式'" @click="toggleTheme()">
+            <AppIcon :name="getTheme() === 'light' ? 'moon' : 'sun'" :size="16" />
+          </button>
+        </div>
+      </header>
+
+      <div class="content-stack" :class="{ 'is-shuffling': shuffling }">
+        <div class="stack-ghost g2" aria-hidden="true"></div>
+        <div class="stack-ghost g1" aria-hidden="true"></div>
+        <main class="content">
+          <router-view v-slot="{ Component }">
+            <Transition name="page-shuffle" mode="out-in">
+              <component :is="Component" />
+            </Transition>
+          </router-view>
+        </main>
+      </div>
+    </div>
 
     <!-- 退出登录确认弹窗 -->
     <div v-if="showLogoutConfirm" class="modal-mask" @click.self="showLogoutConfirm = false">
@@ -151,74 +180,164 @@ function handleLogout() {
 
 <style scoped>
 .shell { position: relative; z-index: 1; display: flex; height: 100%; background: transparent; }
-.theme-toggle {
-  position: fixed; top: 18px; right: 18px; z-index: 40;
-  width: 32px; height: 32px; border-radius: 50%;
+
+/* ---- 悬浮玻璃 rail（悬停展开；与用户端同款） ---- */
+.rail {
+  position: fixed; left: 14px; top: 14px; bottom: 14px; width: 68px; z-index: 40;
+  display: flex; flex-direction: column; overflow: hidden;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--bg-card) 88%, transparent);
+  border: 1px solid var(--hairline-soft);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-rail);
+  transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1), transform 0.25s ease;
+}
+.rail:hover, .rail.open { width: 212px; }
+.rail-brand {
+  display: flex; align-items: center; gap: 10px; height: 60px; flex-shrink: 0;
+  padding: 0 22px; cursor: pointer;
+}
+.rail-brand-name { font-size: 14.5px; font-weight: 600; color: var(--text-primary); white-space: nowrap; opacity: 0; transition: opacity 0.2s ease 0.08s; }
+.rail:hover .rail-brand-name, .rail.open .rail-brand-name { opacity: 1; }
+.rail-nav { flex: 1; padding: 6px 0; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; overflow-x: hidden; }
+.rail-item {
+  position: relative;
+  display: flex; align-items: center; gap: 12px; height: 44px; flex-shrink: 0;
+  margin: 1px 10px; padding: 0 13px; border-radius: 13px;
+  border: none; background: transparent; font-family: inherit; text-align: left;
+  color: var(--text-secondary); font-size: 14px; font-weight: 500; cursor: pointer;
+  text-decoration: none; white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.rail-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+.rail-item.active { background: var(--accent-soft); color: var(--primary); }
+.rail-ico { position: relative; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.rail-glow { position: absolute; left: -5px; top: -5px; }
+.rail-label { opacity: 0; transition: opacity 0.2s ease 0.08s; }
+.rail:hover .rail-label, .rail.open .rail-label { opacity: 1; }
+.rail-user { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.rail-badge {
+  position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+  min-width: 17px; height: 17px; padding: 0 5px;
+  border-radius: 999px; background: var(--error); color: #fff;
+  font-size: 10.5px; font-weight: 700; line-height: 17px; text-align: center;
+}
+.rail:hover .rail-badge { position: static; transform: none; margin-left: auto; }
+.rail-foot { padding: 8px 0; border-top: 1px solid var(--hairline-soft); }
+.rail-user-card { display: flex; align-items: center; gap: 10px; margin: 1px 10px; padding: 4px 13px; min-height: 44px; }
+.user-name-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.user-name { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+.user-mail { font-size: 10.5px; color: var(--stone); }
+
+/* 头像（栏内迷你版） */
+.avatar { width: 24px; height: 24px; border-radius: 50%; font-size: 11px; font-weight: 600; color: #fff; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; }
+.avatar-photo { object-fit: cover; width: 24px; height: 24px; }
+.avatar-super { background: var(--brand-purple); color: #fff; }
+.avatar-admin { background: var(--brand-teal); color: #fff; }
+
+/* ---- 工作区：命令栏 + 内容 ---- */
+.workspace {
+  position: relative; z-index: 1; flex: 1; min-width: 0; display: flex; flex-direction: column; margin-left: 96px;
+  transition: margin-left 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+/* 侧栏 hover 伸长时把工作区（顶栏+内容卡）一起往右挤；移动端抽屉保持覆盖式 */
+@media (min-width: 901px) {
+  .rail:hover ~ .workspace { margin-left: 240px; }
+}
+.cmd-bar {
+  position: sticky; top: 12px; z-index: 30;
+  margin: 12px 18px 0; height: 52px; flex-shrink: 0;
+  display: flex; align-items: center; gap: 14px; padding: 0 18px;
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--bg-card) 88%, transparent);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-cmd);
+}
+.cmd-menu { display: none; border: none; background: transparent; color: var(--slate); cursor: pointer; padding: 4px; }
+.cmd-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.cmd-page { font-size: 15px; font-weight: 600; color: var(--text-primary); letter-spacing: 0.04em; }
+.cmd-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+.cmd-theme {
+  width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
   border: 1px solid var(--border); background: color-mix(in srgb, var(--bg-card) 85%, transparent);
   color: var(--text-secondary); cursor: pointer;
   display: flex; align-items: center; justify-content: center;
   transition: all 0.15s ease;
 }
-.theme-toggle:hover { color: var(--accent); border-color: var(--accent); }
+.cmd-theme:hover { color: var(--accent); border-color: var(--accent); }
 
-.mobile-topbar {
-  display: none; position: fixed; top: 0; left: 0; right: 0; z-index: 40;
-  height: 52px; align-items: center; gap: 12px; padding: 0 16px;
-  background: var(--canvas); border-bottom: 1px solid var(--hairline);
+/* ---- 卡片堆内容区：页面=浮层卡片，后方两层幽灵卡边（仅顶缘露出） ---- */
+.content-stack {
+  position: relative; flex: 1; min-width: 0; min-height: 0;
+  display: flex; flex-direction: column;
+  margin: 34px 24px 24px;
 }
-.m-btn { border: none; background: transparent; color: var(--stone); padding: 6px; display: flex; border-radius: var(--radius-sm); }
-.m-btn:hover { color: var(--ink); }
+.stack-ghost {
+  position: absolute; left: 0; right: 0; z-index: 0;
+  border-radius: 18px; pointer-events: none;
+  background: color-mix(in srgb, var(--bg-card) 74%, transparent);
+  border: 1px solid var(--hairline);
+  box-shadow: 0 -10px 30px rgba(23, 43, 77, 0.07);
+}
+.stack-ghost.g1 { top: -14px; height: 52px; left: 10px; right: 10px; }
+.stack-ghost.g2 { top: -28px; height: 44px; left: 20px; right: 20px; opacity: 0.55; }
 
-.sidebar {
-  width: 232px; flex-shrink: 0; display: flex; flex-direction: column;
-  background: color-mix(in srgb, var(--bg-card) 88%, transparent); border-right: 1px solid var(--border);
-  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-}
-.brand {
-  display: flex; align-items: center; gap: 10px; padding: 20px 16px;
-  border-bottom: 1px solid var(--hairline-soft); cursor: pointer;
-}
-.brand-logo { display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.brand-name { font-size: 16px; font-weight: 600; letter-spacing: -0.2px; }
-.brand-sub { font-size: 11px; color: var(--stone); }
-
-.nav { flex: 1; padding: 12px 10px; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
-.nav-item {
-  display: flex; align-items: center; gap: 10px;
-  padding: 9px 12px; border-radius: var(--radius-md);
-  color: var(--slate); font-size: 14px; font-weight: 500; transition: all 0.15s ease;
-}
-.nav-item:hover { background: var(--surface); color: var(--ink); }
-.nav-item.active { background: var(--tint-lavender); color: var(--brand-purple-800); }
-.nav-item .glow-dot { margin-right: -2px; }
-/* 新公告未读角标 */
-.nav-badge {
-  margin-left: auto; min-width: 17px; height: 17px; padding: 0 5px;
-  border-radius: 999px; background: var(--error); color: #fff;
-  font-size: 10.5px; font-weight: 700; line-height: 17px; text-align: center;
+.content {
+  position: relative; z-index: 1;
+  flex: 1; min-width: 0; min-height: 0; overflow-y: auto; display: flex; flex-direction: column;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--bg-page) 80%, var(--bg-card));
+  border: 1px solid var(--hairline-soft);
+  box-shadow: var(--shadow-mockup);
 }
 
-.sidebar-footer { padding: 12px; border-top: 1px solid var(--hairline-soft); }
-.admin-card { display: flex; align-items: center; gap: 10px; }
-.avatar-super { background: var(--brand-purple); color: #fff; }
-.avatar-admin { background: var(--brand-teal); color: #fff; }
-.avatar-photo { object-fit: cover; }
-.admin-name-row { display: flex; align-items: center; gap: 6px; }
-.admin-name { font-size: 13px; font-weight: 600; }
-.admin-mail { font-size: 11px; color: var(--stone); }
-.admin-card .m-btn:hover { color: var(--error); }
+/* ---- 切页洗牌：主卡向后压再弹回最前 + 幽灵层重排 ---- */
+.content-stack.is-shuffling .content { animation: card-shuffle 0.52s cubic-bezier(0.4, 0, 0.2, 1); }
+@keyframes card-shuffle {
+  0% { transform: none; box-shadow: var(--shadow-mockup); }
+  38% { transform: translateY(13px) scale(0.973); box-shadow: 0 8px 24px rgba(23, 43, 77, 0.10); }
+  100% { transform: none; box-shadow: var(--shadow-mockup); }
+}
+.content-stack.is-shuffling .stack-ghost.g1 { animation: ghost-restack-1 0.52s cubic-bezier(0.4, 0, 0.2, 1); }
+.content-stack.is-shuffling .stack-ghost.g2 { animation: ghost-restack-2 0.52s cubic-bezier(0.4, 0, 0.2, 1); }
+@keyframes ghost-restack-1 {
+  0%, 100% { transform: none; opacity: 1; }
+  38% { transform: translateY(-10px); opacity: 0.7; }
+}
+@keyframes ghost-restack-2 {
+  0%, 100% { transform: none; opacity: 0.55; }
+  38% { transform: translateY(-12px); opacity: 0.85; }
+}
+
+/* 页面组件进出（out-in）：旧页向后沉，新页向前浮起 */
+.page-shuffle-enter-active { transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.4, 0, 0.2, 1); }
+.page-shuffle-leave-active { transition: opacity 0.16s ease, transform 0.16s ease; }
+.page-shuffle-enter-from { opacity: 0; transform: translateY(14px) scale(0.988); }
+.page-shuffle-leave-to { opacity: 0; transform: translateY(-10px) scale(0.992); }
 
 .mask { display: none; }
-.content { flex: 1; min-width: 0; overflow-y: auto; display: flex; flex-direction: column; background: color-mix(in srgb, var(--bg-page) 55%, transparent); }
 
 @media (max-width: 900px) {
-  .mobile-topbar { display: flex; }
-  .sidebar {
-    position: fixed; z-index: 50; top: 0; bottom: 0; left: -260px;
-    transition: left 0.2s ease; box-shadow: var(--shadow-modal);
+  .rail {
+    transform: translateX(-130%); width: 212px;
+    box-shadow: var(--shadow-modal);
   }
-  .sidebar.open { left: 0; }
-  .mask { display: block; position: fixed; inset: 0; background: rgba(15, 15, 15, 0.4); z-index: 45; }
-  .content { padding-top: 52px; }
+  .rail.open { transform: none; }
+  .rail-label, .rail-brand-name { opacity: 1; }
+  .cmd-menu { display: flex; }
+  .mask { display: block; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); z-index: 35; }
+  .content-stack { margin: 10px 12px 14px; }
+  .stack-ghost.g2 { display: none; }
+  .stack-ghost.g1 { top: -9px; left: 6px; right: 6px; }
+  .workspace { margin-left: 0 !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .content-stack.is-shuffling .content,
+  .content-stack.is-shuffling .stack-ghost.g1,
+  .content-stack.is-shuffling .stack-ghost.g2 { animation: none; }
+  .page-shuffle-enter-active, .page-shuffle-leave-active { transition-duration: 0.15s; }
+  .rail, .workspace { transition: none; }
 }
 </style>

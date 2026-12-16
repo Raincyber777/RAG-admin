@@ -7,6 +7,7 @@
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import * as echarts from 'echarts'
 import AppIcon from '@/components/AppIcon.vue'
+import { chartColors, theme } from '@/utils/theme'
 import { accounts, ensureAccountsLoaded } from '@/store/auth'
 import {
   notes, qaRecords, quizItems, feedbacks, weeklyQa, recentEvents, hotTerms, dashboardCounts, ensureDashboardLoaded,
@@ -42,14 +43,15 @@ let trendChart: echarts.ECharts | null = null
 let distChart: echarts.ECharts | null = null
 
 const TOOLTIP_STYLE = {
-  backgroundColor: '#ffffff',
-  borderColor: '#eceef2',
+  get backgroundColor() { return chartColors().card },
+  get borderColor() { return chartColors().border },
   borderWidth: 1,
-  textStyle: { color: '#262b35', fontSize: 12 },
+  get textStyle() { return { color: chartColors().label, fontSize: 12 } },
   extraCssText: 'box-shadow: 0 8px 24px rgba(10,21,48,0.12); border-radius: 10px;',
 }
 
 function trendOption() {
+  const cc = chartColors()
   return {
     grid: { left: 6, right: 6, top: 30, bottom: 2, containLabel: true },
     tooltip: {
@@ -63,13 +65,13 @@ function trendOption() {
     },
     xAxis: {
       type: 'category', data: weeklyQa.value.map((w) => w.day), boundaryGap: true,
-      axisLine: { lineStyle: { color: '#eceef2' } }, axisTick: { show: false },
-      axisLabel: { color: '#9aa3b2', fontSize: 11 },
+      axisLine: { lineStyle: { color: cc.grid } }, axisTick: { show: false },
+      axisLabel: { color: cc.axis, fontSize: 11 },
     },
     yAxis: {
       type: 'value',
-      splitLine: { lineStyle: { color: '#f3f4f7' } },
-      axisLabel: { color: '#9aa3b2', fontSize: 11 },
+      splitLine: { lineStyle: { color: cc.grid } },
+      axisLabel: { color: cc.axis, fontSize: 11 },
     },
     series: [{
       type: 'bar',
@@ -77,11 +79,11 @@ function trendOption() {
       barWidth: '44%',
       itemStyle: {
         borderRadius: [8, 8, 0, 0],
-        color: '#2a9d99',
+        color: cc.accent,
       },
       showBackground: true,
-      backgroundStyle: { color: '#f5f6f9', borderRadius: [8, 8, 0, 0] },
-      label: { show: true, position: 'top', color: '#5b6472', fontSize: 11, fontWeight: 600 },
+      backgroundStyle: { color: cc.track, borderRadius: [8, 8, 0, 0] },
+      label: { show: true, position: 'top', color: cc.label, fontSize: 11, fontWeight: 600 },
     }],
   }
 }
@@ -94,6 +96,12 @@ function initTrend() {
 
 // 看板数据异步到达后刷新趋势图
 watch(weeklyQa, () => trendChart?.setOption(trendOption()))
+
+// 昼夜切换：图表配色跟随主题重灌
+watch(theme, () => {
+  trendChart?.setOption(trendOption())
+  distChart?.setOption(distOption())
+})
 
 // ---------- ECharts：课程分布（按纪要数） ----------
 const courseDist = computed(() => {
@@ -142,14 +150,14 @@ function distOption() {
       type: 'category',
       data: distPageRows.value.map((r) => r.course).reverse(),
       axisLine: { show: false }, axisTick: { show: false },
-      axisLabel: { color: '#3d4351', fontSize: 12, fontWeight: 600, interval: 0 },
+      axisLabel: { color: chartColors().label, fontSize: 12, fontWeight: 600, interval: 0 },
     },
     series: [{
       type: 'bar',
       data: distPageRows.value.map((r) => r.count).reverse(),
       barWidth: 12,
-      itemStyle: { borderRadius: 6, color: '#2a9d99' },
-      label: { show: true, position: 'right', formatter: '{c} 份', color: '#5b6472', fontSize: 11 },
+      itemStyle: { borderRadius: 6, color: chartColors().accent },
+      label: { show: true, position: 'right', formatter: '{c} 份', color: chartColors().label, fontSize: 11 },
     }],
   }
 }
@@ -333,7 +341,7 @@ const visibleEvents = computed<DashboardEvent[]>(() => {
 .dist-search-input { border: none; outline: none; font-size: 13px; width: 100%; background: transparent; color: var(--ink, #262b35); }
 .dist-pager { display: flex; align-items: center; gap: 8px; }
 .dist-pager-btn { width: 30px; height: 30px; border: 1px solid var(--line, #e5e7eb); background: var(--surface); border-radius: 9px; font-size: 16px; line-height: 1; cursor: pointer; color: var(--ink, #262b35); display: flex; align-items: center; justify-content: center; transition: all 0.15s ease; }
-.dist-pager-btn:hover:not(:disabled) { border-color: #2a9d99; color: #2a9d99; }
+.dist-pager-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
 .dist-pager-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 .dist-pager-info { font-size: 12px; color: var(--ink-2, #5b6472); font-variant-numeric: tabular-nums; min-width: 44px; text-align: center; }
 
@@ -345,8 +353,8 @@ const visibleEvents = computed<DashboardEvent[]>(() => {
 .feed-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
 .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--brand-green); animation: live-pulse 1.6s ease-in-out infinite; }
 @keyframes live-pulse {
-  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(42, 157, 153, 0.35); }
-  50% { opacity: 0.6; box-shadow: 0 0 0 4px rgba(42, 157, 153, 0); }
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 35%, transparent); }
+  50% { opacity: 0.6; box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 0%, transparent); }
 }
 .events { list-style: none; display: flex; flex-direction: column; gap: 12px; position: relative; }
 .event { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; line-height: 1.55; }
