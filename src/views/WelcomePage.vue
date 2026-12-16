@@ -32,7 +32,6 @@ const dateLabel = computed(() =>
 
 const userCount = computed(() => accounts.filter((a) => a.role === 'user').length)
 const pendingCount = computed(() => feedbacks.filter((f) => f.status === '待处理').length)
-const roleLabel = computed(() => (isSuper.value ? '超级管理员' : '管理员'))
 
 const stats = computed(() => [
   { label: '用户总数', value: userCount.value, icon: 'users', tint: 'st-primary', unit: '人' },
@@ -239,13 +238,12 @@ async function confirmTipDelete() {
     <span class="deco p3" aria-hidden="true"></span>
 
     <section class="hero">
-      <span class="eyebrow"><AppIcon name="shield" :size="13" /> {{ roleLabel }} · 管理控制台</span>
       <h1>{{ greet }}，{{ session?.name || '管理员' }}</h1>
       <p class="date">{{ dateLabel }} · 欢迎回到智学纪要管理控制台</p>
 
       <div class="hero-actions">
-        <button class="btn btn-accent btn-lg enter-btn" @click="enterUserSide">
-          进入用户端 <AppIcon name="send" :size="15" />
+        <button class="btn btn-primary btn-lg enter-btn" @click="enterUserSide">
+          返回用户端 <AppIcon name="send" :size="15" />
         </button>
         <button class="btn btn-secondary btn-lg" @click="router.push('/admin/dashboard')">查看数据看板</button>
       </div>
@@ -509,12 +507,6 @@ async function confirmTipDelete() {
 .p3 { bottom: -70px; left: -60px; width: 200px; height: 200px; background: var(--tint-mint); border-radius: 0 100% 0 0; }
 
 .hero, .stat-grid, .quick-row, .faq-manage { position: relative; z-index: 1; }
-.eyebrow {
-  display: inline-flex; align-items: center; gap: 6px;
-  background: var(--tint-lavender); color: var(--brand-purple-800);
-  font-size: 12.5px; font-weight: 700; padding: 6px 13px; border-radius: var(--radius-full);
-  margin-bottom: 18px;
-}
 .hero h1 { font-size: 32px; font-weight: 800; letter-spacing: -0.6px; margin-bottom: 8px; }
 .date { font-size: 14px; color: var(--slate); margin-bottom: 26px; }
 .hero-actions { display: flex; gap: 12px; }

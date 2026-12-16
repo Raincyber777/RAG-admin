@@ -209,7 +209,6 @@ onBeforeUnmount(() => {
 const hotWords = computed(() => hotTerms.value)
 const maxHot = computed(() => Math.max(...hotWords.value.map((w) => w.count), 1))
 const hotSize = (c: number) => 12 + Math.round((c / maxHot.value) * 6)
-const hotTag = (i: number) => ['tag-purple', 'tag-blue', 'tag-green', 'tag-orange', 'tag-yellow'][i % 5]
 
 // ---------- 最新动态：轮播覆盖（数据来自 /api/stats/dashboard/） ----------
 const FEED_SHOW = 5
@@ -289,7 +288,7 @@ const visibleEvents = computed<DashboardEvent[]>(() => {
           <div class="word-cloud">
             <span
               v-for="(w, i) in hotWords" :key="w.text"
-              class="tag word" :class="hotTag(i)"
+              class="tag word"
               :style="{ fontSize: hotSize(w.count) + 'px' }"
               :title="`问答命中 ${w.count} 次`"
             >{{ w.text }}</span>
@@ -329,8 +328,11 @@ const visibleEvents = computed<DashboardEvent[]>(() => {
 .stat-label { font-size: 12.5px; color: var(--slate); }
 .stat-delta { font-size: 11px; color: var(--stone); margin-top: 2px; }
 
-.grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 16px; align-items: start; }
-.col { display: flex; flex-direction: column; gap: 16px; }
+.grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 16px; }
+.col { display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+/* 最新动态卡片：拉伸补满右列，底边与左列「课程分布」对齐；内容超出走内部滚动，不再无限拉长 */
+.col > .card:last-child { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.col > .card:last-child .events { flex: 1; min-height: 0; overflow-y: auto; }
 
 /* ECharts 容器 */
 .chart { width: 100%; }
@@ -347,7 +349,8 @@ const visibleEvents = computed<DashboardEvent[]>(() => {
 
 /* 词云 */
 .word-cloud { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.word { cursor: default; }
+/* 热门知识点统一色：品牌浅蓝底 + 主色文字（命中越多字号越大仍保留） */
+.word { cursor: default; background: var(--accent-soft); color: var(--accent); }
 
 /* 最新动态 */
 .feed-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }

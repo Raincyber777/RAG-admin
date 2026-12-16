@@ -11,6 +11,8 @@ import { toggleTheme, getTheme } from '@/utils/theme'
 import AdminStarfield from '@/components/AdminStarfield.vue'
 import AnnouncementModal from '@/components/AnnouncementModal.vue'
 import { session, isSuper, logoutAdmin, ensureAccountsLoaded, ensureMe, USER_ORIGIN } from '@/store/auth'
+import { getRefresh, getToken } from '@/api/http'
+import { dimJump, WARP_PARAMS } from '@/state/spaceWarp'
 import LogoMark from '@/components/LogoMark.vue'
 import { ensureNotesLoaded, ensureQaLoaded, ensureQuizLoaded, ensureFeedbacksLoaded } from '@/store/admin'
 import { ensureFaqsLoaded } from '@/store/faq'
@@ -79,6 +81,24 @@ function handleLogout() {
   // 退出登录统一回到首页；?logout=1 让用户端先清空本端残留会话，避免被守卫重定向进应用
   window.location.href = `${USER_ORIGIN}/login?logout=1`
 }
+
+/** 返回用户端（携带登录态 SSO 免登，与工作台页的「返回用户端」同一链路） */
+function enterUserSide() {
+  const s = session.value
+  if (!s) return
+  const q = new URLSearchParams({
+    sso: '1',
+    n: s.name,
+    e: s.email,
+    r: s.role,
+    t: getToken() || '',
+    rt: getRefresh() || '',
+  })
+  dimJump()
+  window.setTimeout(() => {
+    window.location.href = `${USER_ORIGIN}/studio?${q.toString()}`
+  }, WARP_PARAMS.jumpDelayMs)
+}
 </script>
 
 <template>
@@ -142,6 +162,9 @@ function handleLogout() {
           <span class="cmd-page">{{ currentPageLabel }}</span>
         </div>
         <div class="cmd-right">
+          <button class="cmd-user" @click="enterUserSide">
+            返回用户端 <AppIcon name="send" :size="14" />
+          </button>
           <button class="cmd-theme" :title="getTheme() === 'light' ? '切换夜间模式' : '切换白天模式'" :aria-label="getTheme() === 'light' ? '切换夜间模式' : '切换白天模式'" @click="toggleTheme()">
             <AppIcon :name="getTheme() === 'light' ? 'moon' : 'sun'" :size="16" />
           </button>
@@ -258,6 +281,16 @@ function handleLogout() {
 .cmd-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .cmd-page { font-size: 15px; font-weight: 600; color: var(--text-primary); letter-spacing: 0.04em; }
 .cmd-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+.cmd-user {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; font-family: inherit;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  background: var(--accent-soft); color: var(--accent);
+  cursor: pointer; transition: background 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 18%, transparent);
+  white-space: nowrap;
+}
+.cmd-user:hover { background: color-mix(in srgb, var(--accent) 22%, transparent); box-shadow: 0 4px 18px color-mix(in srgb, var(--accent) 30%, transparent); }
 .cmd-theme {
   width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
   border: 1px solid var(--border); background: color-mix(in srgb, var(--bg-card) 85%, transparent);
