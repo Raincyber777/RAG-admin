@@ -325,8 +325,8 @@ const visibleEvents = computed<DashboardEvent[]>(() => {
 .st-primary { background: var(--tint-lavender); color: var(--primary); }
 .st-rose { background: var(--tint-rose); color: var(--error); }
 .stat-value { font-size: 22px; font-weight: 800; letter-spacing: -0.3px; line-height: 1.2; }
-.stat-label { font-size: 12.5px; color: var(--slate); }
-.stat-delta { font-size: 11px; color: var(--stone); margin-top: 2px; }
+.stat-label { font-size: 14px; color: var(--slate); }
+.stat-delta { font-size: 12.5px; color: var(--stone); margin-top: 3px; }
 
 .grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 16px; }
 .col { display: flex; flex-direction: column; gap: 16px; min-height: 0; }
