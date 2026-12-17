@@ -57,6 +57,12 @@ watch(() => route.path, () => {
 
 const showLogoutConfirm = ref(false)
 
+/** 左下角用户卡片：点击进入个人设置（与用户端一致）；移动端抽屉里点完顺手收起 */
+function goSettings() {
+  sidebarOpen.value = false
+  router.push('/admin/settings')
+}
+
 /** 角标文案：99+ 封顶 */
 function badgeText(n: number) {
   return n > 99 ? '99+' : String(n)
@@ -134,7 +140,7 @@ function enterUserSide() {
       </nav>
 
       <div class="rail-foot">
-        <div class="rail-user-card">
+        <button class="rail-user-card" type="button" title="个人设置" aria-label="打开个人设置" @click="goSettings">
           <img v-if="session?.avatar" :src="session.avatar" class="avatar avatar-photo" :alt="session.name + ' 的头像'" />
           <div v-else class="avatar" :class="isSuper ? 'avatar-super' : 'avatar-admin'">{{ initial }}</div>
           <div class="rail-user">
@@ -143,7 +149,7 @@ function enterUserSide() {
               <span class="tag" :class="isSuper ? 'tag-purple' : 'tag-blue'">{{ roleLabel }}</span>
             </div>
           </div>
-        </div>
+        </button>
         <button class="rail-item" title="退出登录" @click="showLogoutConfirm = true">
           <span class="rail-ico"><AppIcon name="logout" :size="17" /></span>
           <span class="rail-label">退出登录</span>
@@ -250,7 +256,14 @@ function enterUserSide() {
 }
 .rail:hover .rail-badge { position: static; transform: none; margin-left: auto; }
 .rail-foot { padding: 8px 0; border-top: 1px solid var(--hairline-soft); }
-.rail-user-card { display: flex; align-items: center; gap: 10px; margin: 1px 10px; padding: 4px 13px; min-height: 44px; }
+/* 用户卡片即个人设置入口：button 复位 UA 样式，悬停反馈与 rail-item 一致 */
+.rail-user-card {
+  display: flex; align-items: center; gap: 10px; margin: 1px 10px; padding: 4px 13px; min-height: 44px;
+  width: calc(100% - 20px); border: none; background: transparent; font-family: inherit; text-align: left;
+  border-radius: 13px; cursor: pointer; transition: background 0.15s ease;
+}
+.rail-user-card:hover { background: var(--bg-hover); }
+.rail-user-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .user-name-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .user-name { font-size: 13px; font-weight: 600; color: var(--text-primary); }
 
