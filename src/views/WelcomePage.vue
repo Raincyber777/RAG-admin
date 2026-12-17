@@ -235,9 +235,6 @@ async function confirmTipDelete() {
 
 <template>
   <div class="page" :class="{ 'warp-enter': warpEnter }">
-    <span class="deco p1" aria-hidden="true"></span>
-    <span class="deco p2" aria-hidden="true"></span>
-    <span class="deco p3" aria-hidden="true"></span>
 
     <section class="hero">
       <h1>{{ greet }}，{{ session?.name || '管理员' }}</h1>
@@ -502,11 +499,6 @@ async function confirmTipDelete() {
 @media (prefers-reduced-motion: reduce) {
   .warp-enter { animation-delay: 0s; animation-duration: 0.15s; }
 }
-/* 背景几何装饰 */
-.deco { position: absolute; pointer-events: none; opacity: 0.8; z-index: 0; }
-.p1 { top: -60px; right: -70px; width: 230px; height: 230px; background: var(--tint-lavender); border-radius: 0 0 0 100%; }
-.p2 { top: 180px; right: 8%; width: 120px; height: 120px; background: var(--tint-yellow); border-radius: 100% 0 0 0; }
-.p3 { bottom: -70px; left: -60px; width: 200px; height: 200px; background: var(--tint-mint); border-radius: 0 100% 0 0; }
 
 .hero, .stat-grid, .quick-row, .faq-manage { position: relative; z-index: 1; }
 .hero h1 { font-size: 32px; font-weight: 800; letter-spacing: -0.6px; margin-bottom: 8px; }

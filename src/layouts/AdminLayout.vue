@@ -177,6 +177,7 @@ function enterUserSide() {
         <div class="stack-ghost g2" aria-hidden="true"></div>
         <div class="stack-ghost g1" aria-hidden="true"></div>
         <main class="content">
+          <HexDecor pos="tl" :flip="route.path.length % 2 === 1" />
           <HexDecor :flip="route.path.length % 2 === 0" />
           <router-view v-slot="{ Component }">
             <Transition name="page-shuffle" mode="out-in">
