@@ -379,10 +379,10 @@ const visibleEvents = computed<DashboardEvent[]>(() => {
 
 .grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 16px; }
 .col { display: flex; flex-direction: column; gap: 16px; min-height: 0; }
-/* 最新动态卡片：拉伸补满右列，底边与左列「课程分布」对齐；内容超出走内部滚动，
-   max-height 硬性封顶——无论接口返回多少条动态，卡片高度都不会超过左列 */
+/* 最新动态卡片：拉伸补满右列，底边与左列「课程分布」对齐。
+   不出滚动条：轮播只渲染最新几条（旧的循环淡出），overflow hidden 兜底裁切 */
 .col > .card:last-child { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.col > .card:last-child .events { flex: 1; min-height: 0; overflow-y: auto; max-height: 340px; }
+.col > .card:last-child .events { flex: 1; min-height: 0; overflow: hidden; max-height: 340px; }
 
 /* ECharts 容器 */
 .chart { width: 100%; }
