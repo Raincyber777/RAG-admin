@@ -208,7 +208,12 @@ onBeforeUnmount(() => {
 // ---------- 热门知识点：后端聚合全平台问答命中的知识片段（/api/stats/dashboard/ hot_terms） ----------
 const hotWords = computed(() => hotTerms.value)
 const maxHot = computed(() => Math.max(...hotWords.value.map((w) => w.count), 1))
-const hotSize = (c: number) => 12 + Math.round((c / maxHot.value) * 6)
+// 标签多时整体字号收缩，配合 fitCloud 缩放保证全部标签完整呈现不裁切
+const hotSize = (c: number) => {
+  const n = hotWords.value.length
+  const factor = n > 24 ? 0.72 : n > 14 ? 0.85 : 1
+  return Math.round((12 + Math.round((c / maxHot.value) * 6)) * factor)
+}
 
 // 词云溢出自适应：固定高度内渲染后实测溢出，整体等比缩小（下限 0.5），
 // 词量大时不再把右列撑高、把左列下方顶出空白。双 rAF 二次测量防首帧布局竞态
@@ -219,7 +224,7 @@ function fitCloud() {
   if (!el) return
   const avail = el.clientHeight
   const need = el.scrollHeight
-  cloudScale.value = need > avail && need > 0 ? Math.max(0.5, (avail / need) * 0.98) : 1
+  cloudScale.value = need > avail && need > 0 ? Math.max(0.35, (avail / need) * 0.98) : 1
 }
 function fitCloudSoon() {
   void nextTick(() => {
@@ -399,7 +404,7 @@ const visibleEvents = computed<DashboardEvent[]>(() => {
 /* 词云：固定高度封顶（超出整体等比缩小 fitCloud），不再把右列撑高顶出左列下方空白 */
 .word-cloud {
   display: flex; flex-wrap: wrap; gap: 8px; align-items: center; align-content: center;
-  height: 216px; overflow: hidden;
+  height: 240px; overflow: hidden;
   transform-origin: center center; transition: transform 0.25s ease;
 }
 /* 热门知识点统一色：品牌浅蓝底 + 主色文字（命中越多字号越大仍保留） */
