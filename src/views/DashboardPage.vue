@@ -210,6 +210,29 @@ const hotWords = computed(() => hotTerms.value)
 const maxHot = computed(() => Math.max(...hotWords.value.map((w) => w.count), 1))
 const hotSize = (c: number) => 12 + Math.round((c / maxHot.value) * 6)
 
+// 词云溢出自适应：固定高度内渲染后实测溢出，整体等比缩小（下限 0.5），
+// 词量大时不再把右列撑高、把左列下方顶出空白。双 rAF 二次测量防首帧布局竞态
+const cloudRef = ref<HTMLDivElement>()
+const cloudScale = ref(1)
+function fitCloud() {
+  const el = cloudRef.value
+  if (!el) return
+  const avail = el.clientHeight
+  const need = el.scrollHeight
+  cloudScale.value = need > avail && need > 0 ? Math.max(0.5, (avail / need) * 0.98) : 1
+}
+function fitCloudSoon() {
+  void nextTick(() => {
+    fitCloud()
+    requestAnimationFrame(() => requestAnimationFrame(fitCloud))
+  })
+}
+watch(hotWords, fitCloudSoon)
+
+// ---------- 空态判定：新账号 / 无数据时图表区显示提示而非空坐标轴 ----------
+const trendEmpty = computed(() => !weeklyQa.value.length || weeklyQa.value.every((w) => !w.count))
+const distEmpty = computed(() => !courseDist.value.length)
+
 // ---------- 最新动态：轮播覆盖（数据来自 /api/stats/dashboard/） ----------
 const FEED_SHOW = 5
 const feedOffset = ref(0)
@@ -259,7 +282,13 @@ const visibleEvents = computed<DashboardEvent[]>(() => {
         <!-- 近 7 日问答量（ECharts） -->
         <section class="card card-lg">
           <div class="h4 mb-sm">近 7 日问答量</div>
-          <div ref="trendRef" class="chart chart-trend" role="img" aria-label="近 7 日问答量柱状图"></div>
+          <div class="chart-wrap">
+            <div ref="trendRef" class="chart chart-trend" role="img" aria-label="近 7 日问答量柱状图"></div>
+            <div v-if="trendEmpty" class="chart-empty">
+              <AppIcon name="chart" :size="22" class="empty-ico" />
+              <span>暂无问答数据，用户开始提问后自动统计</span>
+            </div>
+          </div>
         </section>
 
         <!-- 课程分布（ECharts）：搜索 + 分页浏览 -->
@@ -276,7 +305,13 @@ const visibleEvents = computed<DashboardEvent[]>(() => {
               <button class="dist-pager-btn" type="button" :disabled="distPage >= distPageCount" aria-label="下一页" @click="distPage++">›</button>
             </div>
           </div>
-          <div ref="distRef" class="chart chart-dist" role="img" aria-label="课程分布条形图"></div>
+          <div class="chart-wrap">
+            <div ref="distRef" class="chart chart-dist" role="img" aria-label="课程分布条形图"></div>
+            <div v-if="distEmpty" class="chart-empty">
+              <AppIcon name="layers" :size="22" class="empty-ico" />
+              <span>暂无纪要数据，用户上传课堂材料后自动统计</span>
+            </div>
+          </div>
         </section>
       </div>
 
@@ -285,14 +320,17 @@ const visibleEvents = computed<DashboardEvent[]>(() => {
         <section class="card card-lg">
           <div class="h4 mb-sm">热门知识点</div>
           <p class="text-caption mb-sm">实时统计自智能问答命中的知识片段，命中越多字号越大</p>
-          <div class="word-cloud">
+          <div ref="cloudRef" class="word-cloud" :style="{ transform: `scale(${cloudScale})` }">
             <span
               v-for="(w, i) in hotWords" :key="w.text"
               class="tag word"
               :style="{ fontSize: hotSize(w.count) + 'px' }"
               :title="`问答命中 ${w.count} 次`"
             >{{ w.text }}</span>
-            <span v-if="!hotWords.length" class="text-caption">暂无热门知识点</span>
+            <div v-if="!hotWords.length" class="chart-empty chart-empty-static">
+              <AppIcon name="database" :size="22" class="empty-ico" />
+              <span>暂无热门知识点，用户提问后自动统计</span>
+            </div>
           </div>
         </section>
 
@@ -338,6 +376,17 @@ const visibleEvents = computed<DashboardEvent[]>(() => {
 .chart { width: 100%; }
 .chart-trend { height: 250px; }
 .chart-dist { height: 320px; }
+/* 空态：盖在图表区上层的图标 + 提示（新账号 / 无数据时不显示空坐标轴） */
+.chart-wrap { position: relative; }
+.chart-empty {
+  position: absolute; inset: 0; display: flex; flex-direction: column; gap: 8px;
+  align-items: center; justify-content: center;
+  padding: 0 16px; text-align: center; line-height: 1.6;
+  font-size: 13px; color: var(--stone);
+}
+.chart-empty .empty-ico { opacity: 0.75; }
+/* 非绝对定位的静态空态（热门知识点固定高度内居中） */
+.chart-empty-static { position: static; inset: auto; flex: 1; }
 .dist-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
 .dist-search { display: flex; align-items: center; gap: 7px; border: 1px solid var(--line, #e5e7eb); border-radius: 10px; padding: 7px 12px; background: var(--surface); min-width: 200px; }
 .dist-search-input { border: none; outline: none; font-size: 13px; width: 100%; background: transparent; color: var(--ink, #262b35); }
@@ -347,8 +396,12 @@ const visibleEvents = computed<DashboardEvent[]>(() => {
 .dist-pager-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 .dist-pager-info { font-size: 12px; color: var(--ink-2, #5b6472); font-variant-numeric: tabular-nums; min-width: 44px; text-align: center; }
 
-/* 词云 */
-.word-cloud { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+/* 词云：固定高度封顶（超出整体等比缩小 fitCloud），不再把右列撑高顶出左列下方空白 */
+.word-cloud {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center; align-content: center;
+  height: 216px; overflow: hidden;
+  transform-origin: center center; transition: transform 0.25s ease;
+}
 /* 热门知识点统一色：品牌浅蓝底 + 主色文字（命中越多字号越大仍保留） */
 .word { cursor: default; background: var(--accent-soft); color: var(--accent); }
 
