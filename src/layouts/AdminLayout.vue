@@ -162,11 +162,11 @@ function enterUserSide() {
           <span class="cmd-page">{{ currentPageLabel }}</span>
         </div>
         <div class="cmd-right">
-          <button class="cmd-user" @click="enterUserSide">
-            返回用户端 <AppIcon name="send" :size="14" />
-          </button>
           <button class="cmd-theme" :title="getTheme() === 'light' ? '切换夜间模式' : '切换白天模式'" :aria-label="getTheme() === 'light' ? '切换夜间模式' : '切换白天模式'" @click="toggleTheme()">
             <AppIcon :name="getTheme() === 'light' ? 'moon' : 'sun'" :size="16" />
+          </button>
+          <button class="cmd-user" @click="enterUserSide">
+            返回用户端 <AppIcon name="send" :size="14" />
           </button>
         </div>
       </header>
@@ -252,11 +252,22 @@ function enterUserSide() {
 .user-name { font-size: 13px; font-weight: 600; color: var(--text-primary); }
 .user-mail { font-size: 10.5px; color: var(--stone); }
 
-/* 头像（栏内迷你版） */
-.avatar { width: 24px; height: 24px; border-radius: 50%; font-size: 11px; font-weight: 600; color: #fff; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; }
-.avatar-photo { object-fit: cover; width: 24px; height: 24px; }
+/* 头像（栏内迷你版，与用户端同规格 22px） */
+.avatar { width: 22px; height: 22px; border-radius: 50%; font-size: 11px; font-weight: 600; color: #fff; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; }
+.avatar-photo { object-fit: cover; width: 22px; height: 22px; }
 .avatar-super { background: var(--brand-purple); color: #fff; }
 .avatar-admin { background: var(--brand-teal); color: #fff; }
+/* 角色头衔：收起时隐藏（避免挤压名字行），展开后滑出显示 */
+.rail-user-card .user-name-row .tag {
+  flex-shrink: 0;
+  max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap;
+  padding-left: 0; padding-right: 0;
+  transition: max-width 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease 0.08s, padding 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.rail:hover .rail-user-card .user-name-row .tag,
+.rail.open .rail-user-card .user-name-row .tag {
+  max-width: 110px; opacity: 1; padding-left: 8px; padding-right: 8px;
+}
 
 /* ---- 工作区：命令栏 + 内容 ---- */
 .workspace {

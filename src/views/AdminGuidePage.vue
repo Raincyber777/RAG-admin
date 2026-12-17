@@ -6,12 +6,12 @@ import { ref } from 'vue'
 import AppIcon from '@/components/AppIcon.vue'
 
 const modules = [
-  { icon: 'chart', tint: 'tint-sky', name: '系统总览', desc: '每天的起点。查看 6 项核心指标（用户数 / 文档数 / 向量数 / 请求量 / 存储 / 健康度）和服务巡检面板，红色圆点代表异常服务需优先处理。' },
+  { icon: 'chart', tint: 'tint-lavender', name: '系统总览', desc: '每天的起点。查看 6 项核心指标（用户数 / 文档数 / 向量数 / 请求量 / 存储 / 健康度）和服务巡检面板，红色圆点代表异常服务需优先处理。' },
   { icon: 'users', tint: 'tint-lavender', name: '用户管理', desc: '管理平台账号：按角色 / 姓名筛选，可禁用违规账号、为忘记密码的员工生成临时密码、删除离职账户。' },
-  { icon: 'folder', tint: 'tint-mint', name: '知识空间管理', desc: '规划知识结构。按业务线创建空间（技术文档 / 公司规章…），指派负责人，监控各空间的文档量与向量规模。' },
-  { icon: 'layers', tint: 'tint-yellow-bold', name: '文档解析管理', desc: '平台流水线核心。实时查看解析队列进度，失败文档一键重试；这里的健康度直接决定用户端回答质量。' },
-  { icon: 'server', tint: 'tint-peach', name: '系统日志', desc: '排查问题的第一现场。按 INFO / WARN / ERROR 分级筛选并支持关键词搜索，ERROR 级别需要当日跟进。' },
-  { icon: 'inbox', tint: 'tint-rose', name: '反馈处理', desc: '用户之声。将反馈从「待处理」流转到「处理中」「已解决」，功能异常类反馈应结合系统日志定位原因。' },
+  { icon: 'folder', tint: 'tint-lavender', name: '知识空间管理', desc: '规划知识结构。按业务线创建空间（技术文档 / 公司规章…），指派负责人，监控各空间的文档量与向量规模。' },
+  { icon: 'layers', tint: 'tint-lavender', name: '文档解析管理', desc: '平台流水线核心。实时查看解析队列进度，失败文档一键重试；这里的健康度直接决定用户端回答质量。' },
+  { icon: 'server', tint: 'tint-lavender', name: '系统日志', desc: '排查问题的第一现场。按 INFO / WARN / ERROR 分级筛选并支持关键词搜索，ERROR 级别需要当日跟进。' },
+  { icon: 'inbox', tint: 'tint-lavender', name: '反馈处理', desc: '用户之声。将反馈从「待处理」流转到「处理中」「已解决」，功能异常类反馈应结合系统日志定位原因。' },
 ]
 
 const flow = [
@@ -130,7 +130,9 @@ function toggle(i: number) {
 .mod-card { border-radius: var(--radius-lg); padding: 20px; }
 .mod-icon {
   width: 36px; height: 36px; border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.6); display: flex; align-items: center; justify-content: center;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+  display: flex; align-items: center; justify-content: center;
   margin-bottom: 12px;
 }
 .mod-desc { font-size: 13px; color: var(--slate); line-height: 1.65; margin-top: 6px; }
