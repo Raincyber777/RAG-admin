@@ -6,6 +6,7 @@
 import { ref, computed, watch, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
+import HexDecor from '@/components/HexDecor.vue'
 import GlowDot from '@/components/GlowDot.vue'
 import { theme, toggleTheme, getTheme } from '@/utils/theme'
 import AdminStarfield from '@/components/AdminStarfield.vue'
@@ -176,6 +177,7 @@ function enterUserSide() {
         <div class="stack-ghost g2" aria-hidden="true"></div>
         <div class="stack-ghost g1" aria-hidden="true"></div>
         <main class="content">
+          <HexDecor :flip="route.path.length % 2 === 0" />
           <router-view v-slot="{ Component }">
             <Transition name="page-shuffle" mode="out-in">
               <component :is="Component" />
