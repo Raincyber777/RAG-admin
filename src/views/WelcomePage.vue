@@ -8,6 +8,7 @@ import { ref, computed, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
 import { USER_ORIGIN, session, isSuper, accounts } from '@/store/auth'
+import { theme } from '@/utils/theme'
 import { dimJump, WARP_PARAMS } from '@/state/spaceWarp'
 import { getRefresh, getToken } from '@/api/http'
 import { notes, qaRecords, quizItems, feedbacks, displayCourses } from '@/store/admin'
@@ -55,6 +56,7 @@ function enterUserSide() {
     r: s.role,
     t: getToken() || '',
     rt: getRefresh() || '',
+    thm: theme.value,
   })
   dimJump()
   window.setTimeout(() => {

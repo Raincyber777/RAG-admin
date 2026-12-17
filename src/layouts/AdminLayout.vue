@@ -7,7 +7,7 @@ import { ref, computed, watch, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
 import GlowDot from '@/components/GlowDot.vue'
-import { toggleTheme, getTheme } from '@/utils/theme'
+import { theme, toggleTheme, getTheme } from '@/utils/theme'
 import AdminStarfield from '@/components/AdminStarfield.vue'
 import AnnouncementModal from '@/components/AnnouncementModal.vue'
 import { session, isSuper, logoutAdmin, ensureAccountsLoaded, ensureMe, USER_ORIGIN } from '@/store/auth'
@@ -93,6 +93,7 @@ function enterUserSide() {
     r: s.role,
     t: getToken() || '',
     rt: getRefresh() || '',
+    thm: theme.value,
   })
   dimJump()
   window.setTimeout(() => {
