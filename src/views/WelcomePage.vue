@@ -238,7 +238,7 @@ async function confirmTipDelete() {
 
     <section class="hero">
       <h1>{{ greet }}，{{ session?.name || '管理员' }}</h1>
-      <p class="date">{{ dateLabel }} · 欢迎回到智学纪要管理控制台</p>
+      <p class="date">{{ dateLabel }} · 欢迎回到智学纪要管理工作台</p>
 
       <div class="hero-actions">
         <button class="btn btn-primary btn-lg enter-btn" @click="enterUserSide">

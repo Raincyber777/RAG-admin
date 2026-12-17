@@ -142,7 +142,6 @@ function enterUserSide() {
               <span class="user-name ellipsis">{{ session?.name || '管理员' }}</span>
               <span class="tag" :class="isSuper ? 'tag-purple' : 'tag-blue'">{{ roleLabel }}</span>
             </div>
-            <div class="user-mail ellipsis">{{ session?.email || '—' }}</div>
           </div>
         </div>
         <button class="rail-item" title="退出登录" @click="showLogoutConfirm = true">
@@ -254,7 +253,6 @@ function enterUserSide() {
 .rail-user-card { display: flex; align-items: center; gap: 10px; margin: 1px 10px; padding: 4px 13px; min-height: 44px; }
 .user-name-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .user-name { font-size: 13px; font-weight: 600; color: var(--text-primary); }
-.user-mail { font-size: 10.5px; color: var(--stone); }
 
 /* 头像（栏内迷你版，与用户端同规格 22px） */
 .avatar { width: 22px; height: 22px; border-radius: 50%; font-size: 11px; font-weight: 600; color: #fff; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; }
