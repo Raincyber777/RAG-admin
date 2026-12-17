@@ -33,8 +33,8 @@ const navs = [
   { path: '/admin/quiz', icon: 'edit', label: '题库管理' },
   { path: '/admin/feedbacks', icon: 'flag', label: '问题反馈' },
   { path: '/admin/announcements', icon: 'horn', label: '公告管理' },
-  { path: '/admin/guide', icon: 'info', label: '使用说明' },
   { path: '/admin/settings', icon: 'sliders', label: '个人设置' },
+  { path: '/admin/guide', icon: 'info', label: '使用说明' }, 
 ]
 const visibleNavs = computed(() => navs)
 
