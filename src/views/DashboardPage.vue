@@ -206,8 +206,11 @@ onBeforeUnmount(() => {
 })
 
 // ---------- 热门知识点：后端聚合全平台问答命中的知识片段（/api/stats/dashboard/ hot_terms） ----------
-const hotWords = computed(() => hotTerms.value)
-const maxHot = computed(() => Math.max(...hotWords.value.map((w) => w.count), 1))
+const maxHot = computed(() => Math.max(...hotTerms.value.map((w) => w.count), 1))
+// 重要程度（命中占比）决定三件事：字号、颜色深浅（四档热力色阶）、字重——与用户端词云同款
+const hotWords = computed(() => hotTerms.value.map((w) => ({ ...w, heat: w.count / maxHot.value })))
+const hotTier = (heat: number) => (heat > 0.6 ? 0 : heat > 0.35 ? 1 : heat > 0.15 ? 2 : 3)
+const hotColor = (c: number) => chartColors().cloud[hotTier(c / maxHot.value)]!
 // 标签多时整体字号收缩，配合 fitCloud 缩放保证全部标签完整呈现不裁切
 const hotSize = (c: number) => {
   const n = hotWords.value.length
@@ -215,15 +218,17 @@ const hotSize = (c: number) => {
   return Math.round((12 + Math.round((c / maxHot.value) * 6)) * factor)
 }
 
-// 词云溢出自适应：固定高度内渲染后实测溢出，整体等比缩小（下限 0.5），
-// 词量大时不再把右列撑高、把左列下方顶出空白。双 rAF 二次测量防首帧布局竞态
+// 词云溢出自适应：外层固定高度居中裁切，内层（测量目标，顶端对齐）scrollHeight 即真实内容高度——
+// 此前直接量居中容器，顶部溢出不计入 scrollHeight，导致首尾行永远裁半个词。
+// 双 rAF 二次测量防首帧布局竞态
 const cloudRef = ref<HTMLDivElement>()
 const cloudScale = ref(1)
 function fitCloud() {
-  const el = cloudRef.value
-  if (!el) return
-  const avail = el.clientHeight
-  const need = el.scrollHeight
+  const inner = cloudRef.value
+  const outer = inner?.parentElement
+  if (!inner || !outer) return
+  const avail = outer.clientHeight
+  const need = inner.scrollHeight
   cloudScale.value = need > avail && need > 0 ? Math.max(0.35, (avail / need) * 0.98) : 1
 }
 function fitCloudSoon() {
@@ -324,17 +329,18 @@ const visibleEvents = computed<DashboardEvent[]>(() => {
         <!-- 热门知识点（问答命中片段实时聚合） -->
         <section class="card card-lg">
           <div class="h4 mb-sm">热门知识点</div>
-          <p class="text-caption mb-sm">实时统计自智能问答命中的知识片段，命中越多字号越大</p>
-          <div ref="cloudRef" class="word-cloud" :style="{ transform: `scale(${cloudScale})` }">
-            <span
-              v-for="(w, i) in hotWords" :key="w.text"
-              class="tag word"
-              :style="{ fontSize: hotSize(w.count) + 'px' }"
-              :title="`问答命中 ${w.count} 次`"
-            >{{ w.text }}</span>
-            <div v-if="!hotWords.length" class="chart-empty chart-empty-static">
-              <AppIcon name="database" :size="22" class="empty-ico" />
-              <span>暂无热门知识点，用户提问后自动统计</span>
+          <div class="word-cloud">
+            <div ref="cloudRef" class="word-cloud-in" :style="{ transform: `scale(${cloudScale})` }">
+              <span
+                v-for="w in hotWords" :key="w.text"
+                class="word" :class="{ 'word-hot': w.heat > 0.6, 'word-mid': w.heat > 0.35 }"
+                :style="{ fontSize: hotSize(w.count) + 'px', color: hotColor(w.count) }"
+                :title="`问答命中 ${w.count} 次`"
+              >{{ w.text }}</span>
+              <div v-if="!hotWords.length" class="chart-empty chart-empty-static">
+                <AppIcon name="database" :size="22" class="empty-ico" />
+                <span>暂无热门知识点，用户提问后自动统计</span>
+              </div>
             </div>
           </div>
         </section>
@@ -373,9 +379,10 @@ const visibleEvents = computed<DashboardEvent[]>(() => {
 
 .grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 16px; }
 .col { display: flex; flex-direction: column; gap: 16px; min-height: 0; }
-/* 最新动态卡片：拉伸补满右列，底边与左列「课程分布」对齐；内容超出走内部滚动，不再无限拉长 */
+/* 最新动态卡片：拉伸补满右列，底边与左列「课程分布」对齐；内容超出走内部滚动，
+   max-height 硬性封顶——无论接口返回多少条动态，卡片高度都不会超过左列 */
 .col > .card:last-child { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.col > .card:last-child .events { flex: 1; min-height: 0; overflow-y: auto; }
+.col > .card:last-child .events { flex: 1; min-height: 0; overflow-y: auto; max-height: 340px; }
 
 /* ECharts 容器 */
 .chart { width: 100%; }
@@ -401,14 +408,21 @@ const visibleEvents = computed<DashboardEvent[]>(() => {
 .dist-pager-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 .dist-pager-info { font-size: 12px; color: var(--ink-2, #5b6472); font-variant-numeric: tabular-nums; min-width: 44px; text-align: center; }
 
-/* 词云：固定高度封顶（超出整体等比缩小 fitCloud），不再把右列撑高顶出左列下方空白 */
+/* 词云：外层固定高度居中裁切；内层承载内容（顶端对齐，scrollHeight 即真实内容高度），
+   超出时整体等比缩小（fitCloud），首尾行不再被裁半个词，右列也不会撑高顶出左列下方空白 */
 .word-cloud {
-  display: flex; flex-wrap: wrap; gap: 8px; align-items: center; align-content: center;
+  display: flex; align-items: center; justify-content: center;
   height: 240px; overflow: hidden;
+}
+.word-cloud-in {
+  width: 100%; display: flex; flex-wrap: wrap; gap: 8px;
+  align-items: center; justify-content: center;
   transform-origin: center center; transition: transform 0.25s ease;
 }
-/* 热门知识点统一色：品牌浅蓝底 + 主色文字（命中越多字号越大仍保留） */
-.word { cursor: default; background: var(--accent-soft); color: var(--accent); }
+/* 热门知识点：与用户端词云同款——字号/颜色深浅/字重由重要程度（命中占比）决定 */
+.word { cursor: default; font-weight: 500; line-height: 1.4; }
+.word-hot { font-weight: 800; }
+.word-mid { font-weight: 650; }
 
 /* 最新动态 */
 .feed-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }

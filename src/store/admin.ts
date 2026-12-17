@@ -350,7 +350,8 @@ export function ensureDashboardLoaded(): Promise<void> {
     .dashboard()
     .then((d) => {
       weeklyQa.value = d.weekly ?? []
-      recentEvents.value = d.events ?? []
+      // 动态列表硬性截断（最新 50 条）：前端轮播只展示最新几条，历史无界增长只会撑爆看板
+      recentEvents.value = (d.events ?? []).slice(0, 50)
       hotTerms.value = d.hot_terms ?? []
       dashboardCounts.value = d.counts ?? dashboardCounts.value
     })
