@@ -244,7 +244,48 @@ const trendEmpty = computed(() => !weeklyQa.value.length || weeklyQa.value.every
 const distEmpty = computed(() => !courseDist.value.length)
 
 // ---------- 最新动态：轮播覆盖（数据来自 /api/stats/dashboard/） ----------
-const FEED_SHOW = 5
+// 可见条数按卡片实际高度自适应：粗估起底 → 逐条试加（每加一条等入场动画落定后实测，
+// 溢出即回退）→ 最终最后一条贴近容器底边不留大空白；轮播照旧循环（旧的淡出新的推入）
+const FEED_ROW = 31 // 单条动态的估高（文字行 + 行距）
+const eventsEl = ref<HTMLElement>()
+const feedCount = ref(8)
+function measureFeed() {
+  const el = eventsEl.value
+  if (!el || !el.clientHeight) return
+  feedCount.value = Math.max(5, Math.min(14, Math.floor(el.clientHeight / FEED_ROW)))
+  void nextTick(fitFeedRows)
+}
+// 粗调防溢出：估算超高的行数回退（实际换行/长文导致比估高更高时逐条减）
+function fitFeedRows() {
+  const el = eventsEl.value
+  if (!el) return
+  const items = el.querySelectorAll('.event:not(.text-caption)')
+  const last = items[items.length - 1]
+  if (!items.length || !last) return
+  const overflow = last.getBoundingClientRect().bottom - el.getBoundingClientRect().bottom
+  if (overflow > 2 && feedCount.value > 5) {
+    feedCount.value -= 1
+    void nextTick(fitFeedRows)
+  }
+}
+// 细调填满：谨慎试加一条，等入场动画落定后实测溢出，超出即回退停止
+function tryAddOne() {
+  if (feedCount.value >= 14) return
+  const before = feedCount.value
+  feedCount.value = before + 1
+  window.setTimeout(() => {
+    const el = eventsEl.value
+    if (!el || feedCount.value !== before + 1) return
+    const items = el.querySelectorAll('.event:not(.text-caption)')
+    const last = items[items.length - 1]
+    if (!items.length || !last) return
+    if (last.getBoundingClientRect().bottom - el.getBoundingClientRect().bottom > 2) {
+      feedCount.value = before
+      return
+    }
+    void tryAddOne()
+  }, 520)
+}
 const feedOffset = ref(0)
 let feedTimer: number | null = null
 onMounted(() => {
@@ -253,14 +294,21 @@ onMounted(() => {
     if (!n) return
     feedOffset.value = (feedOffset.value + 1) % n
   }, 3500)
+  // 布局稳定后量一次（字体/图表挂载会改变列高），窗口缩放时再量
+  window.setTimeout(measureFeed, 300)
+  window.addEventListener('resize', measureFeed)
 })
 onBeforeUnmount(() => {
   if (feedTimer) window.clearInterval(feedTimer)
+  window.removeEventListener('resize', measureFeed)
 })
+// 数据到达 / 变化后重新精调（等入场动画结束再量，避免瞬态位置误判）
+watch(recentEvents, () => window.setTimeout(() => { fitFeedRows(); tryAddOne() }, 500))
 const visibleEvents = computed<DashboardEvent[]>(() => {
   const list = recentEvents.value
   const out: DashboardEvent[] = []
-  for (let i = 0; i < Math.min(FEED_SHOW, list.length); i++) {
+  const n = Math.min(feedCount.value, list.length)
+  for (let i = 0; i < n; i++) {
     const e = list[(feedOffset.value + i) % list.length]
     if (e) out.push(e)
   }
@@ -351,14 +399,16 @@ const visibleEvents = computed<DashboardEvent[]>(() => {
             <div class="h4">最新动态</div>
             <span class="live-dot" aria-hidden="true"></span>
           </div>
-          <TransitionGroup tag="ul" name="feed" class="events">
-            <li v-for="e in visibleEvents" :key="e.time + e.text" class="event">
-              <span class="dot dot-purple"></span>
-              <span class="event-text">{{ e.text }}</span>
-              <span class="event-time">{{ e.time }}</span>
-            </li>
-            <li v-if="!recentEvents.length" class="event text-caption">暂无动态</li>
-          </TransitionGroup>
+          <div ref="eventsEl" class="events-wrap">
+            <TransitionGroup tag="ul" name="feed" class="events">
+              <li v-for="e in visibleEvents" :key="e.time + e.text" class="event">
+                <span class="dot dot-purple"></span>
+                <span class="event-text">{{ e.text }}</span>
+                <span class="event-time">{{ e.time }}</span>
+              </li>
+              <li v-if="!recentEvents.length" class="event text-caption">暂无动态</li>
+            </TransitionGroup>
+          </div>
         </section>
       </div>
     </div>
@@ -380,9 +430,12 @@ const visibleEvents = computed<DashboardEvent[]>(() => {
 .grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 16px; }
 .col { display: flex; flex-direction: column; gap: 16px; min-height: 0; }
 /* 最新动态卡片：拉伸补满右列，底边与左列「课程分布」对齐。
-   不出滚动条：轮播只渲染最新几条（旧的循环淡出），overflow hidden 兜底裁切 */
+   不出滚动条：轮播只渲染量出的条数（旧的循环淡出）。
+   events-wrap 必须带 max-height：否则列表内容的 max-content 贡献会把网格行撑高，
+   左列下方重新出现空白（flex:1 不约束容器的固有高度贡献） */
 .col > .card:last-child { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.col > .card:last-child .events { flex: 1; min-height: 0; overflow: hidden; max-height: 340px; }
+.events-wrap { flex: 1; min-height: 0; max-height: 380px; overflow: hidden; }
+.events { max-height: none; }
 
 /* ECharts 容器 */
 .chart { width: 100%; }
