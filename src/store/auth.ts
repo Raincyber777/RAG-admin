@@ -24,6 +24,8 @@ export interface Account {
   status: AccountStatus
   createdAt: string
   avatar?: string
+  /** 会员（虚拟付费演示）：管理员角色恒不显示 */
+  vipActive?: boolean
   /** 用户侧统计（仅 role = user 的账号使用） */
   notes?: number
   questions?: number
@@ -75,6 +77,7 @@ export function accountFromApi(u: ApiUser): Account {
     status: u.status,
     createdAt: u.created_at,
     avatar: u.avatar ? mediaUrl(u.avatar) : undefined,
+    vipActive: u.vip_active ?? false,
     notes: u.notes_count,
     questions: u.questions_count,
   }
@@ -222,6 +225,17 @@ export async function toggleStatus(acc: Account): Promise<Result> {
   try {
     const u = await accountsAdminApi.toggleStatus(acc.id)
     acc.status = u.status
+    return { ok: true }
+  } catch (e) {
+    return { ok: false, msg: e instanceof Error ? e.message : '操作失败，请稍后再试' }
+  }
+}
+
+/** 会员开关（虚拟付费演示）：管理员 / 超管账号全功能开放，无需会员 */
+export async function setVip(acc: Account): Promise<Result> {
+  try {
+    const u = await accountsAdminApi.setVip(acc.id)
+    acc.vipActive = u.vip_active ?? false
     return { ok: true }
   } catch (e) {
     return { ok: false, msg: e instanceof Error ? e.message : '操作失败，请稍后再试' }

@@ -9,7 +9,7 @@ import AppIcon from '@/components/AppIcon.vue'
 import AppSelect, { type SelectOption } from '@/components/AppSelect.vue'
 import {
   accounts, session, isSuper, maskPhone, maskEmail,
-  createAdmin, resetPassword, batchResetPasswords, toggleStatus, type Account,
+  createAdmin, resetPassword, batchResetPasswords, toggleStatus, setVip, type Account,
 } from '@/store/auth'
 
 const roleCat = ref('all') // 'all' | 'user' | 'admin'
@@ -176,6 +176,21 @@ async function confirmToggle() {
   toggleError.value = ''
 }
 
+// ---------- 会员开关（虚拟付费演示：直接切换，无需确认；管理员账号无会员概念） ----------
+const canVip = (a: Account) => a.role === 'user'
+const vipBusy = ref('')
+async function toggleVip(a: Account) {
+  if (vipBusy.value) return
+  vipBusy.value = a.id
+  const res = await setVip(a)
+  vipBusy.value = ''
+  if (!res.ok) {
+    showTip(res.msg || '操作失败，请稍后重试')
+    return
+  }
+  showTip(a.vipActive ? '已关闭该账号的会员' : '已为该账号开通会员（1 个月）')
+}
+
 // ---------- 操作成功提示 ----------
 const tip = ref('')
 let tipTimer: number | undefined
@@ -289,6 +304,7 @@ async function confirmBatchReset() {
               <th>纪要数</th>
               <th>问答数</th>
               <th>注册时间</th>
+              <th>会员</th>
               <th>状态</th>
               <th class="th-actions">操作</th>
             </tr>
@@ -317,9 +333,16 @@ async function confirmBatchReset() {
               <td>{{ a.notes ?? 0 }}</td>
               <td>{{ a.questions ?? 0 }}</td>
               <td class="muted">{{ a.createdAt }}</td>
+              <td><span class="tag" :class="a.vipActive ? 'tag-purple' : 'tag-gray'">{{ a.role !== 'user' ? '—' : a.vipActive ? '会员' : '—' }}</span></td>
               <td><span class="tag" :class="a.status === 'active' ? 'tag-green' : 'tag-gray'">{{ a.status === 'active' ? '正常' : '已停用' }}</span></td>
               <td class="td-actions">
                 <button class="link-btn" @click="openReset(a)">重置密码</button>
+                <button
+                  v-if="canVip(a)"
+                  class="link-btn"
+                  :disabled="vipBusy === a.id"
+                  @click="toggleVip(a)"
+                >{{ a.vipActive ? '关闭会员' : '开通会员' }}</button>
                 <button
                   v-if="canToggle(a)"
                   class="link-btn"
@@ -329,7 +352,7 @@ async function confirmBatchReset() {
               </td>
             </tr>
             <tr v-if="!sorted.length">
-              <td colspan="10" class="empty">
+              <td colspan="11" class="empty">
                 <AppIcon name="search" :size="16" /> 没有符合条件的账号
               </td>
             </tr>

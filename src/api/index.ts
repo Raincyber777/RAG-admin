@@ -18,6 +18,8 @@ export interface ApiUser {
   notes_count: number
   questions_count: number
   created_at: string
+  vip_active?: boolean
+  vip_expire_at?: string | null
 }
 
 export interface AuthPayload {
@@ -61,6 +63,9 @@ export const accountsAdminApi = {
     }),
   toggleStatus: (id: string) =>
     request<ApiUser>(`/admin/accounts/${id}/toggle_status/`, { method: 'POST' }),
+  /** 会员开关（虚拟付费演示）：开通默认 1 个月，关闭即清空会员状态 */
+  setVip: (id: string, months?: number) =>
+    request<ApiUser>(`/admin/accounts/${id}/vip/`, { method: 'POST', data: months ? { months } : {} }),
 }
 
 // ---------- 课堂纪要（巡检 / 删除） ----------
