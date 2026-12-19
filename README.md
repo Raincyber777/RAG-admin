@@ -10,7 +10,7 @@
 ```bash
 npm install
 npm run type-check   # vue-tsc 类型检查（CI 部署前强制执行）
-npm run dev          # 开发调试（与用户端错开端口：npm run dev -- --port 5174）
+npm run dev          # 开发调试（与用户端错开端口：npm run dev -- --port 5274）
 npm run build        # 类型检查 + 生产构建
 ```
 
