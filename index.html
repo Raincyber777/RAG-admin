@@ -2,8 +2,9 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="alternate icon" href="/favicon.ico" />
+    <!-- favicon 链接必须带版本参数：浏览器 Favicon 库按图标 URL 记账，URL 不变则旧图标一直残留（连强刷都不更新）；换 logo 时递增 v -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261220" />
+    <link rel="alternate icon" href="/favicon.ico?v=20261220" />
     <script>
       // 主题防闪烁 + 跨端同步：URL 带 thm 参数（SSO 跳转携带另一端主题）时优先保存并应用；
       // 否则 localStorage 用户选择优先；再否则跟随系统
